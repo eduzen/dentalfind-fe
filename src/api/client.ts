@@ -1,4 +1,7 @@
-const apiBaseUrl = (import.meta.env?.VITE_API_URL ?? 'http://localhost:8000').replace(/\/+$/, '')
+export const apiBaseUrl = (import.meta.env?.VITE_API_URL ?? 'http://localhost:8000').replace(
+  /\/+$/,
+  '',
+)
 
 export class ApiError<T = unknown> extends Error {
   readonly status: number

@@ -162,3 +162,12 @@ Run `prek run --all-files` to check the whole repository manually. Dependencies
 must be installed locally; the hooks use the project's existing tools without
 downloading packages. GitHub Actions also runs lint, formatting checks, tests,
 and the production build, since local hooks can be skipped.
+
+## Google sign-in
+
+For local development set `VITE_GOOGLE_LOGIN_ENABLED=true` in the frontend
+`.env.local` and use the backend API origin (e.g. `http://localhost:8000`)
+for `VITE_API_URL`. The backend handles the Google OAuth client and secrets;
+never add those to frontend environment variables. After the redirect, this app
+verifies the Django session through `/api/auth/me` before showing success.
+Keep the button disabled on deployments where the backend OAuth routes are gated.
