@@ -20,10 +20,18 @@ type LoginCopy = {
   homeLabel: string
   languageLabel: string
   emailPlaceholder: string
+  googleButton: string
+  googleChecking: string
+  googleSuccess: string
+  googleError: string
 }
 
 export const loginCopy: Record<SignupLanguage, LoginCopy> = {
   nl: {
+    googleButton: 'Doorgaan met Google',
+    googleChecking: 'Google-login controleren…',
+    googleSuccess: 'Je bent ingelogd met Google.',
+    googleError: 'Inloggen met Google is niet gelukt. Probeer opnieuw.',
     homeLabel: 'Dentalfind startpagina',
     languageLabel: 'Taal',
     emailPlaceholder: 'jij@voorbeeld.nl',
@@ -45,6 +53,10 @@ export const loginCopy: Record<SignupLanguage, LoginCopy> = {
     error: 'Vul een geldig e-mailadres en je wachtwoord in.',
   },
   en: {
+    googleButton: 'Continue with Google',
+    googleChecking: 'Checking your Google sign-in…',
+    googleSuccess: 'You’re signed in with Google.',
+    googleError: 'Google sign-in didn’t complete. Please try again.',
     homeLabel: 'Dentalfind home',
     languageLabel: 'Language',
     emailPlaceholder: 'you@example.com',
@@ -66,6 +78,10 @@ export const loginCopy: Record<SignupLanguage, LoginCopy> = {
     error: 'Enter a valid email address and your password.',
   },
   es: {
+    googleButton: 'Continuar con Google',
+    googleChecking: 'Verificando tu inicio de sesión con Google…',
+    googleSuccess: 'Iniciaste sesión con Google.',
+    googleError: 'No se pudo iniciar sesión con Google. Volvé a intentarlo.',
     homeLabel: 'Inicio de Dentalfind',
     languageLabel: 'Idioma',
     emailPlaceholder: 'tu@ejemplo.com',
