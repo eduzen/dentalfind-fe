@@ -18,7 +18,7 @@ type LoginPageProps = {
 }
 
 type LoginCredentials = { email: string; password: string }
-type GoogleLoginStatus = 'idle' | 'checking' | 'signed-in' | 'error'
+type GoogleLoginStatus = 'idle' | 'checking' | 'signed-in' | 'signup-required' | 'error'
 
 function LoginPage({
   language,
@@ -35,17 +35,20 @@ function LoginPage({
     if (!googleEnabled) return 'idle'
     const result = new URLSearchParams(window.location.search).get('google')
     if (result === 'success') return 'checking'
+    if (result === 'signup-required') return 'signup-required'
     return result === 'error' || result === 'unavailable' ? 'error' : 'idle'
   })
 
   useEffect(() => {
     if (!googleEnabled || googleStatus === 'idle') return
-    const url = new URL(window.location.href)
-    if (url.searchParams.has('google')) {
-      url.searchParams.delete('google')
-      window.history.replaceState(window.history.state, '', url)
+    if (googleStatus !== 'checking') {
+      const url = new URL(window.location.href)
+      if (url.searchParams.has('google')) {
+        url.searchParams.delete('google')
+        window.history.replaceState(window.history.state, '', url)
+      }
+      return
     }
-    if (googleStatus !== 'checking') return
 
     const controller = new AbortController()
     void apiFetch<unknown>('/api/auth/me', { signal: controller.signal }).then(
@@ -142,12 +145,16 @@ function LoginPage({
               </div>
             )}
             {googleStatus === 'error' && <p role="alert">{copy.googleError}</p>}
+            {googleStatus === 'signup-required' && <p role="status">{copy.googleSignupRequired}</p>}
             {googleEnabled && googleStatus !== 'signed-in' && googleStatus !== 'checking' && (
-              <a className="google-login-link" href={`${apiBaseUrl}/api/auth/google/start`}>
+              <a
+                className="google-login-link"
+                href={`${apiBaseUrl}/api/auth/google/start?intent=login`}
+              >
                 {copy.googleButton}
               </a>
             )}
-            {googleStatus === 'signed-in' ? null : submitted ? (
+            {googleStatus === 'signed-in' || googleStatus === 'checking' ? null : submitted ? (
               <div className="signup-success" role="status">
                 <h3>{copy.successTitle}</h3>
                 <p>{copy.successMessage}</p>
@@ -167,6 +174,17 @@ function LoginPage({
                   </p>
                 )}
                 <LoginForm language={language} isSubmitting={isSubmitting} onSubmit={submitLogin} />
+                <div className="login-form-links">
+                  <a
+                    href="/verify-email"
+                    onClick={(event) => {
+                      event.preventDefault()
+                      navigate('/verify-email')
+                    }}
+                  >
+                    {copy.resendVerification}
+                  </a>
+                </div>
               </>
             )}
             <p className="login-signup-prompt">

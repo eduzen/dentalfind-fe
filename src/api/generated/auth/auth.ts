@@ -22,6 +22,8 @@ import type {
 
 import type {
   CsrfOut,
+  GoogleSignupIn,
+  GoogleSignupStatusOut,
   LoginIn,
   MessageOut,
   ProfessionalProfileIn,
@@ -177,6 +179,238 @@ export function useAppsAccountsApiCsrfToken<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export const getAppsAccountsApiGetGoogleSignupUrl = () => {
+  return `/api/auth/google/signup`
+}
+
+/**
+ * @summary Get Google Signup
+ */
+export const appsAccountsApiGetGoogleSignup = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<GoogleSignupStatusOut> => {
+  return apiFetch<GoogleSignupStatusOut>(getAppsAccountsApiGetGoogleSignupUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getAppsAccountsApiGetGoogleSignupQueryKey = () => {
+  return [`/api/auth/google/signup`] as const
+}
+
+export const getAppsAccountsApiGetGoogleSignupQueryOptions = <
+  TData = Awaited<ReturnType<typeof appsAccountsApiGetGoogleSignup>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof appsAccountsApiGetGoogleSignup>>, TError, TData>
+  >
+  request?: SecondParameter<typeof apiFetch>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getAppsAccountsApiGetGoogleSignupQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof appsAccountsApiGetGoogleSignup>>> = ({
+    signal,
+  }) => appsAccountsApiGetGoogleSignup({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof appsAccountsApiGetGoogleSignup>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AppsAccountsApiGetGoogleSignupQueryResult = NonNullable<
+  Awaited<ReturnType<typeof appsAccountsApiGetGoogleSignup>>
+>
+export type AppsAccountsApiGetGoogleSignupQueryError = unknown
+
+export function useAppsAccountsApiGetGoogleSignup<
+  TData = Awaited<ReturnType<typeof appsAccountsApiGetGoogleSignup>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof appsAccountsApiGetGoogleSignup>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof appsAccountsApiGetGoogleSignup>>,
+          TError,
+          Awaited<ReturnType<typeof appsAccountsApiGetGoogleSignup>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAppsAccountsApiGetGoogleSignup<
+  TData = Awaited<ReturnType<typeof appsAccountsApiGetGoogleSignup>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof appsAccountsApiGetGoogleSignup>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof appsAccountsApiGetGoogleSignup>>,
+          TError,
+          Awaited<ReturnType<typeof appsAccountsApiGetGoogleSignup>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAppsAccountsApiGetGoogleSignup<
+  TData = Awaited<ReturnType<typeof appsAccountsApiGetGoogleSignup>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof appsAccountsApiGetGoogleSignup>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Google Signup
+ */
+
+export function useAppsAccountsApiGetGoogleSignup<
+  TData = Awaited<ReturnType<typeof appsAccountsApiGetGoogleSignup>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof appsAccountsApiGetGoogleSignup>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getAppsAccountsApiGetGoogleSignupQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getAppsAccountsApiFinishGoogleSignupUrl = () => {
+  return `/api/auth/google/signup`
+}
+
+/**
+ * @summary Finish Google Signup
+ */
+export const appsAccountsApiFinishGoogleSignup = async (
+  googleSignupIn: GoogleSignupIn,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<UserOut> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {}
+    if (h instanceof Headers) return Object.fromEntries(h.entries())
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      )
+    }
+    const headers: Record<string, string | readonly string[]> = {}
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value
+    }
+    return headers
+  }
+  return apiFetch<UserOut>(getAppsAccountsApiFinishGoogleSignupUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(googleSignupIn),
+  })
+}
+
+export const getAppsAccountsApiFinishGoogleSignupMutationKey = () =>
+  ['appsAccountsApiFinishGoogleSignup'] as const
+
+export const getAppsAccountsApiFinishGoogleSignupMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof appsAccountsApiFinishGoogleSignup>>,
+    TError,
+    AppsAccountsApiFinishGoogleSignupMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof appsAccountsApiFinishGoogleSignup>>,
+  TError,
+  AppsAccountsApiFinishGoogleSignupMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAppsAccountsApiFinishGoogleSignupMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof appsAccountsApiFinishGoogleSignup>>,
+    AppsAccountsApiFinishGoogleSignupMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return appsAccountsApiFinishGoogleSignup(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type AppsAccountsApiFinishGoogleSignupMutationResult = NonNullable<
+  Awaited<ReturnType<typeof appsAccountsApiFinishGoogleSignup>>
+>
+export type AppsAccountsApiFinishGoogleSignupMutationBody = GoogleSignupIn
+export type AppsAccountsApiFinishGoogleSignupMutationError = unknown
+export type AppsAccountsApiFinishGoogleSignupMutationVariables = { data: GoogleSignupIn }
+
+/**
+ * @summary Finish Google Signup
+ */
+export const useAppsAccountsApiFinishGoogleSignup = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof appsAccountsApiFinishGoogleSignup>>,
+      TError,
+      AppsAccountsApiFinishGoogleSignupMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof appsAccountsApiFinishGoogleSignup>>,
+  TError,
+  AppsAccountsApiFinishGoogleSignupMutationVariables,
+  TContext
+> => {
+  return useMutation(getAppsAccountsApiFinishGoogleSignupMutationOptions(options), queryClient)
+}
 export const getAppsAccountsApiLoginUrl = () => {
   return `/api/auth/login`
 }

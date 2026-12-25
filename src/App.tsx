@@ -7,6 +7,7 @@ import PublicLayout from './components/layout/PublicLayout'
 import LoginPage from './components/login/LoginPage'
 import OpportunitiesPage from './components/opportunities/OpportunitiesPage'
 import SignupPage from './components/signup/SignupPage'
+import VerifyEmailPage from './components/verify-email/VerifyEmailPage'
 import { useBrowserPath } from './hooks/useBrowserPath'
 import { useLanguage } from './hooks/useLanguage'
 import { useTheme } from './hooks/useTheme'
@@ -52,6 +53,9 @@ function AppRoutes(): ReactElement {
 
   let page: ReactElement
   switch (pathname) {
+    case '/verify-email':
+      page = <VerifyEmailPage language={language} navigate={navigate} />
+      break
     case '/opportunities':
       page = <OpportunitiesPage language={language} navigate={navigate} />
       break

@@ -1,5 +1,5 @@
 import { apiFetch, apiFetchWithCsrf } from '../api/client'
-import type { ApplicationOut, OpportunityOut } from '../api/generated/models'
+import type { ApplicationOut, OpportunityOut, PagedOpportunityOut } from '../api/generated/models'
 import type { Opportunity, OpportunityRole } from '../components/opportunities/opportunities'
 
 const frontendRole: Record<OpportunityOut['role'], OpportunityRole> = {
@@ -40,7 +40,16 @@ function toOpportunity(item: OpportunityOut): Opportunity {
 }
 
 export async function listOpportunities(signal?: AbortSignal): Promise<Opportunity[]> {
-  const items = await apiFetch<OpportunityOut[]>('/api/opportunities', { signal })
+  const path = '/api/opportunities'
+  const firstPage = await apiFetch<PagedOpportunityOut | OpportunityOut[]>(path, { signal })
+  if (Array.isArray(firstPage)) return firstPage.map(toOpportunity)
+
+  const items = [...firstPage.items]
+  while (items.length < firstPage.count) {
+    const page = await apiFetch<PagedOpportunityOut>(`${path}?offset=${items.length}`, { signal })
+    if (!page.items.length) break
+    items.push(...page.items)
+  }
   return items.map(toOpportunity)
 }
 

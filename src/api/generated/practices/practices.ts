@@ -22,9 +22,13 @@ import type {
 
 import type {
   AffiliationIn,
+  AppsPracticesApiListMembershipsParams,
   AppsPracticesApiListPracticesParams,
+  AppsPracticesApiMyMembershipsParams,
   AppsPracticesApiMyPracticesParams,
   MembershipOut,
+  PagedMembershipOut,
+  PagedPracticeOut,
   PracticeCreateIn,
   PracticeDetailsIn,
   PracticeOut,
@@ -74,8 +78,8 @@ export const getAppsPracticesApiListPracticesUrl = (
 export const appsPracticesApiListPractices = async (
   params?: AppsPracticesApiListPracticesParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<PracticeOut[]> => {
-  return apiFetch<PracticeOut[]>(getAppsPracticesApiListPracticesUrl(params), {
+): Promise<PagedPracticeOut> => {
+  return apiFetch<PagedPracticeOut>(getAppsPracticesApiListPracticesUrl(params), {
     ...options,
     method: 'GET',
   })
@@ -306,42 +310,62 @@ export const useAppsPracticesApiAddPractice = <TError = unknown, TContext = unkn
 > => {
   return useMutation(getAppsPracticesApiAddPracticeMutationOptions(options), queryClient)
 }
-export const getAppsPracticesApiMyMembershipsUrl = () => {
-  return `/api/practices/memberships/mine`
+export const getAppsPracticesApiMyMembershipsUrl = (
+  params?: AppsPracticesApiMyMembershipsParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/practices/memberships/mine?${stringifiedParams}`
+    : `/api/practices/memberships/mine`
 }
 
 /**
  * @summary My Memberships
  */
 export const appsPracticesApiMyMemberships = async (
+  params?: AppsPracticesApiMyMembershipsParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<MembershipOut[]> => {
-  return apiFetch<MembershipOut[]>(getAppsPracticesApiMyMembershipsUrl(), {
+): Promise<PagedMembershipOut> => {
+  return apiFetch<PagedMembershipOut>(getAppsPracticesApiMyMembershipsUrl(params), {
     ...options,
     method: 'GET',
   })
 }
 
-export const getAppsPracticesApiMyMembershipsQueryKey = () => {
-  return [`/api/practices/memberships/mine`] as const
+export const getAppsPracticesApiMyMembershipsQueryKey = (
+  params?: AppsPracticesApiMyMembershipsParams,
+) => {
+  return [`/api/practices/memberships/mine`, ...(params ? [params] : [])] as const
 }
 
 export const getAppsPracticesApiMyMembershipsQueryOptions = <
   TData = Awaited<ReturnType<typeof appsPracticesApiMyMemberships>>,
   TError = unknown,
->(options?: {
-  query?: Partial<
-    UseQueryOptions<Awaited<ReturnType<typeof appsPracticesApiMyMemberships>>, TError, TData>
-  >
-  request?: SecondParameter<typeof apiFetch>
-}) => {
+>(
+  params?: AppsPracticesApiMyMembershipsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof appsPracticesApiMyMemberships>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
   const { query: queryOptions, request: requestOptions } = options ?? {}
 
-  const queryKey = queryOptions?.queryKey ?? getAppsPracticesApiMyMembershipsQueryKey()
+  const queryKey = queryOptions?.queryKey ?? getAppsPracticesApiMyMembershipsQueryKey(params)
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof appsPracticesApiMyMemberships>>> = ({
     signal,
-  }) => appsPracticesApiMyMemberships({ signal, ...requestOptions })
+  }) => appsPracticesApiMyMemberships(params, { signal, ...requestOptions })
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof appsPracticesApiMyMemberships>>,
@@ -359,6 +383,7 @@ export function useAppsPracticesApiMyMemberships<
   TData = Awaited<ReturnType<typeof appsPracticesApiMyMemberships>>,
   TError = unknown,
 >(
+  params: undefined | AppsPracticesApiMyMembershipsParams,
   options: {
     query: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof appsPracticesApiMyMemberships>>, TError, TData>
@@ -379,6 +404,7 @@ export function useAppsPracticesApiMyMemberships<
   TData = Awaited<ReturnType<typeof appsPracticesApiMyMemberships>>,
   TError = unknown,
 >(
+  params?: AppsPracticesApiMyMembershipsParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof appsPracticesApiMyMemberships>>, TError, TData>
@@ -399,6 +425,7 @@ export function useAppsPracticesApiMyMemberships<
   TData = Awaited<ReturnType<typeof appsPracticesApiMyMemberships>>,
   TError = unknown,
 >(
+  params?: AppsPracticesApiMyMembershipsParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof appsPracticesApiMyMemberships>>, TError, TData>
@@ -415,6 +442,7 @@ export function useAppsPracticesApiMyMemberships<
   TData = Awaited<ReturnType<typeof appsPracticesApiMyMemberships>>,
   TError = unknown,
 >(
+  params?: AppsPracticesApiMyMembershipsParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof appsPracticesApiMyMemberships>>, TError, TData>
@@ -423,7 +451,7 @@ export function useAppsPracticesApiMyMemberships<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getAppsPracticesApiMyMembershipsQueryOptions(options)
+  const queryOptions = getAppsPracticesApiMyMembershipsQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>
@@ -455,8 +483,8 @@ export const getAppsPracticesApiMyPracticesUrl = (params?: AppsPracticesApiMyPra
 export const appsPracticesApiMyPractices = async (
   params?: AppsPracticesApiMyPracticesParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<PracticeOut[]> => {
-  return apiFetch<PracticeOut[]>(getAppsPracticesApiMyPracticesUrl(params), {
+): Promise<PagedPracticeOut> => {
+  return apiFetch<PagedPracticeOut>(getAppsPracticesApiMyPracticesUrl(params), {
     ...options,
     method: 'GET',
   })
@@ -1019,8 +1047,23 @@ export const useAppsPracticesApiAffiliate = <TError = unknown, TContext = unknow
 > => {
   return useMutation(getAppsPracticesApiAffiliateMutationOptions(options), queryClient)
 }
-export const getAppsPracticesApiListMembershipsUrl = (practiceId: number) => {
-  return `/api/practices/${practiceId}/memberships`
+export const getAppsPracticesApiListMembershipsUrl = (
+  practiceId: number,
+  params?: AppsPracticesApiListMembershipsParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/practices/${practiceId}/memberships?${stringifiedParams}`
+    : `/api/practices/${practiceId}/memberships`
 }
 
 /**
@@ -1028,16 +1071,20 @@ export const getAppsPracticesApiListMembershipsUrl = (practiceId: number) => {
  */
 export const appsPracticesApiListMemberships = async (
   practiceId: number,
+  params?: AppsPracticesApiListMembershipsParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<MembershipOut[]> => {
-  return apiFetch<MembershipOut[]>(getAppsPracticesApiListMembershipsUrl(practiceId), {
+): Promise<PagedMembershipOut> => {
+  return apiFetch<PagedMembershipOut>(getAppsPracticesApiListMembershipsUrl(practiceId, params), {
     ...options,
     method: 'GET',
   })
 }
 
-export const getAppsPracticesApiListMembershipsQueryKey = (practiceId: number) => {
-  return [`/api/practices/${practiceId}/memberships`] as const
+export const getAppsPracticesApiListMembershipsQueryKey = (
+  practiceId: number,
+  params?: AppsPracticesApiListMembershipsParams,
+) => {
+  return [`/api/practices/${practiceId}/memberships`, ...(params ? [params] : [])] as const
 }
 
 export const getAppsPracticesApiListMembershipsQueryOptions = <
@@ -1045,6 +1092,7 @@ export const getAppsPracticesApiListMembershipsQueryOptions = <
   TError = unknown,
 >(
   practiceId: number,
+  params?: AppsPracticesApiListMembershipsParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof appsPracticesApiListMemberships>>, TError, TData>
@@ -1054,11 +1102,12 @@ export const getAppsPracticesApiListMembershipsQueryOptions = <
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {}
 
-  const queryKey = queryOptions?.queryKey ?? getAppsPracticesApiListMembershipsQueryKey(practiceId)
+  const queryKey =
+    queryOptions?.queryKey ?? getAppsPracticesApiListMembershipsQueryKey(practiceId, params)
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof appsPracticesApiListMemberships>>> = ({
     signal,
-  }) => appsPracticesApiListMemberships(practiceId, { signal, ...requestOptions })
+  }) => appsPracticesApiListMemberships(practiceId, params, { signal, ...requestOptions })
 
   return {
     queryKey,
@@ -1082,6 +1131,7 @@ export function useAppsPracticesApiListMemberships<
   TError = unknown,
 >(
   practiceId: number,
+  params: undefined | AppsPracticesApiListMembershipsParams,
   options: {
     query: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof appsPracticesApiListMemberships>>, TError, TData>
@@ -1103,6 +1153,7 @@ export function useAppsPracticesApiListMemberships<
   TError = unknown,
 >(
   practiceId: number,
+  params?: AppsPracticesApiListMembershipsParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof appsPracticesApiListMemberships>>, TError, TData>
@@ -1124,6 +1175,7 @@ export function useAppsPracticesApiListMemberships<
   TError = unknown,
 >(
   practiceId: number,
+  params?: AppsPracticesApiListMembershipsParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof appsPracticesApiListMemberships>>, TError, TData>
@@ -1141,6 +1193,7 @@ export function useAppsPracticesApiListMemberships<
   TError = unknown,
 >(
   practiceId: number,
+  params?: AppsPracticesApiListMembershipsParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof appsPracticesApiListMemberships>>, TError, TData>
@@ -1149,7 +1202,7 @@ export function useAppsPracticesApiListMemberships<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getAppsPracticesApiListMembershipsQueryOptions(practiceId, options)
+  const queryOptions = getAppsPracticesApiListMembershipsQueryOptions(practiceId, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>

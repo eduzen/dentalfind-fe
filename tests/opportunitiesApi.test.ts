@@ -44,6 +44,32 @@ test('maps generated backend vacancy data into card data', async () => {
   ])
 })
 
+test('loads all pages from the paginated Django contract', async () => {
+  const listing: OpportunityOut = {
+    id: 1,
+    role: 'dentist',
+    clinic: 'North Dental',
+    area: 'Amsterdam',
+    coordinates: null,
+    type: 'permanent',
+    time: 'Full time',
+    rate: 'On request',
+  }
+  const paths: string[] = []
+  globalThis.fetch = async (input) => {
+    const url = new URL(String(input))
+    paths.push(url.pathname + url.search)
+    const laterPage = url.searchParams.has('offset')
+    return Response.json({ count: 2, items: [{ ...listing, id: laterPage ? 2 : 1 }] })
+  }
+
+  assert.deepEqual(
+    (await listOpportunities()).map(({ id }) => id),
+    ['1', '2'],
+  )
+  assert.deepEqual(paths, ['/api/opportunities', '/api/opportunities?offset=1'])
+})
+
 test('submits an application to the matching vacancy endpoint', async () => {
   const requests: { url: string; init: RequestInit | undefined }[] = []
   globalThis.fetch = async (input, init) => {

@@ -10,4 +10,11 @@ export type AppsOpportunitiesApiListOpportunitiesParams = {
   search?: string
   location?: string
   type?: AppsOpportunitiesApiListOpportunitiesType
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number
+  /** @minimum 0 */
+  offset?: number
 }

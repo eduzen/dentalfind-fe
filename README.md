@@ -36,7 +36,8 @@ See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rule
 The app is deployed as static assets on Cloudflare Workers using the project-local
 Wrangler CLI. `wrangler.jsonc` serves `dist/` and falls back to `index.html` for
 client-side routes, including signup URLs. No server-side Worker script is needed.
-The signup API remains mocked; deploying does not add a backend.
+The static frontend uses a separately hosted Django API. Publishing the assets
+alone does not provision or configure the backend.
 
 ```sh
 bun install
@@ -79,8 +80,8 @@ bun test
 
 Generated code lives in `src/api/generated/`; handwritten request behavior and
 query defaults live in `src/api/client.ts` and `src/api/queryClient.ts`. The app
-mounts a shared `QueryClientProvider`. Opportunity listings, applications, and
-login use the backend API; signup remains a mock flow.
+mounts a shared `QueryClientProvider`. Opportunity listings, applications, login,
+signup, and email verification use the backend API.
 
 ## Public pages
 
@@ -88,16 +89,13 @@ login use the backend API; signup remains a mock flow.
   employment filters, saved cards, and an empty-state reset. Applications require
   a signed-in account with a professional profile.
 - `/how-it-works` explains the professional and practice journeys with separate
-  steps and signup links. It identifies the signup flow and automatic matching as
-  unavailable.
+  steps and signup links. Automated matching is not yet available.
 
-The homepage, `/opportunities`, `/how-it-works`, `/login` and `/sign-up` share the
-existing navigation and support English, Dutch and Spanish. The canonical auth
-paths are `/login` and `/sign-up` (with `/sign-up/work` and `/sign-up/practice`
-for role-specific signup); Dutch URL aliases are not supported. Reusable UI lives
-in `src/components/opportunities/OpportunityCard.tsx` and
-`src/components/how-it-works/HowItWorksSteps.tsx`. Listings come from the Django
-API; signup remains unconnected to backend registration and email verification.
+The homepage, `/opportunities`, `/how-it-works`, `/login`, `/sign-up`, and
+`/verify-email` support English, Dutch, and Spanish. The canonical auth paths are
+`/login`, `/sign-up`, and `/verify-email`; Dutch URL aliases are not supported.
+Reusable UI lives in `src/components/opportunities/OpportunityCard.tsx` and
+`src/components/how-it-works/HowItWorksSteps.tsx`.
 
 ## Nearby search and maps
 
@@ -164,11 +162,58 @@ must be installed locally; the hooks use the project's existing tools without
 downloading packages. GitHub Actions also runs lint, formatting checks, tests,
 and the production build, since local hooks can be skipped.
 
-## Google sign-in
+## Signup and login
 
-For local development set `VITE_GOOGLE_LOGIN_ENABLED=true` in the frontend
-`.env.local` and use the backend API origin (e.g. `http://localhost:8000`)
-for `VITE_API_URL`. The backend handles the Google OAuth client and secrets;
-never add those to frontend environment variables. After the redirect, this app
-verifies the Django session through `/api/auth/me` before showing success.
-Keep the button disabled on deployments where the backend OAuth routes are gated.
+Start at `/sign-up` and choose **Find work** (`/sign-up/work`) or
+**Hire for a practice** (`/sign-up/practice`) before choosing email or Google.
+Both methods collect details for the chosen role. A new practice is unverified,
+with a pending ownership claim.
+
+- **Email:** `POST /api/auth/register` creates an inactive account and sends a
+  verification email. Open the link to `/verify-email?token=…` and confirm to
+  submit the token to `POST /api/auth/verify-email`. The page can also request a
+  new link through `POST /api/auth/resend-verification`. Verification activates
+  the account but does not sign it in; return to `/login` afterward. Django
+  prints links to the terminal with the local console email backend and uses the
+  configured SMTP transport in production.
+- **Google:** The browser opens Django's `/api/auth/google/start` with
+  `intent=signup` and `role=professional` or `role=practice`. After the backend
+  callback, a new user returns to the selected role's `/profile` step without
+  entering a password. `GET /api/auth/google/signup` checks the pending browser
+  session, and CSRF-protected `POST /api/auth/google/signup` creates the account
+  and role details and signs the user in. An expired or missing session requires
+  restarting signup.
+
+Returning users go directly to `/login`. Google login uses `intent=login` and
+only signs in an existing linked account. The frontend checks `/api/auth/me`
+following the Google login redirect. Matching email addresses do not link accounts.
+
+### Browser API configuration
+
+Set `VITE_API_URL` to the browser-accessible Django API origin, without `/api`.
+For local work, use `http://localhost:8000` with the frontend at
+`http://localhost:5173`; do not mix `localhost` and `127.0.0.1`. For deployed
+browsers, use same-site HTTPS origins such as `https://dentalfind.nl` and
+`https://api.dentalfind.nl`, not the default `workers.dev` frontend URL with the
+`dentalfind.nl` API. Django session and CSRF cookies rely on this pairing.
+
+For cross-origin requests, configure the exact frontend origin (scheme, host,
+and port, if any) in Django's `DJANGO_CORS_ALLOWED_ORIGINS`. Django also trusts
+those origins for CSRF and accepts additional CSRF-only origins via
+`DJANGO_CSRF_TRUSTED_ORIGINS`. The frontend sends credentials and obtains an
+`X-CSRFToken` value from `/api/auth/csrf` for protected writes. CORS and CSRF
+settings do not make cross-site cookies available.
+
+### Google feature gate and rollout
+
+`VITE_GOOGLE_LOGIN_ENABLED=true` at build time enables Google on both signup and
+login; leave it off for email-only operation. For local builds, set public Vite
+variables in the frontend `.env.local`. Set Django's `DJANGO_FRONTEND_URL` to the
+frontend origin and register the exact `DJANGO_GOOGLE_OAUTH_REDIRECT_URI` with
+Google (e.g. `http://localhost:8000/api/auth/google/callback` locally). Django owns
+the callback and credentials; never put OAuth secrets in frontend variables.
+
+Roll out the backend contract and migrations before the dependent frontend.
+Before enabling Google for users, verify new signup and returning sign-in with an
+authorized test account using the intended origins and registered callback. Also
+verify delivery, confirmation, and resend with the configured mail transport.

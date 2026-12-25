@@ -24,6 +24,7 @@ import type {
   ApplicationOut,
   AppsOpportunitiesApiListOpportunitiesParams,
   OpportunityOut,
+  PagedOpportunityOut,
   VacancyCreateIn,
 } from '../models'
 
@@ -70,8 +71,8 @@ export const getAppsOpportunitiesApiListOpportunitiesUrl = (
 export const appsOpportunitiesApiListOpportunities = async (
   params?: AppsOpportunitiesApiListOpportunitiesParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<OpportunityOut[]> => {
-  return apiFetch<OpportunityOut[]>(getAppsOpportunitiesApiListOpportunitiesUrl(params), {
+): Promise<PagedOpportunityOut> => {
+  return apiFetch<PagedOpportunityOut>(getAppsOpportunitiesApiListOpportunitiesUrl(params), {
     ...options,
     method: 'GET',
   })

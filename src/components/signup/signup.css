@@ -217,6 +217,10 @@
 .signup-back:hover {
   color: light-dark(#2e6b54, var(--dark-accent));
 }
+.signup-back:disabled {
+  opacity: 0.68;
+  cursor: wait;
+}
 .signup-form-view .signup-panel-heading {
   margin-bottom: 20px;
 }
@@ -343,7 +347,7 @@
   color: light-dark(#29483b, var(--dark-text));
   overflow-wrap: anywhere;
 }
-.signup-success .signup-mock-note {
+.signup-success .signup-verification-note {
   margin: 17px 0 22px;
   padding: 12px 14px;
   border-left: 3px solid light-dark(#d9aa7a, var(--dark-warm));
@@ -358,6 +362,36 @@
   background: light-dark(#fff1ee, var(--dark-error-surface));
   color: light-dark(#a94d40, var(--dark-error));
   font-size: 12px;
+}
+.signup-profile-status,
+.signup-login-prompt {
+  color: light-dark(#718078, var(--dark-muted));
+  font-size: 12px;
+}
+.signup-login-prompt {
+  margin: 22px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid light-dark(#edf0ec, var(--dark-border));
+  text-align: center;
+}
+.signup-recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+}
+.signup-recovery-actions a,
+.signup-login-prompt a,
+.signup-error a,
+.signup-verification-note a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.signup-recovery-actions a,
+.signup-login-prompt a {
+  color: light-dark(#2e6b54, var(--dark-accent));
 }
 @media (max-width: 800px) {
   .signup-section {

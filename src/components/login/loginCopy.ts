@@ -26,6 +26,8 @@ type LoginCopy = {
   googleChecking: string
   googleSuccess: string
   googleError: string
+  googleSignupRequired: string
+  resendVerification: string
 }
 
 export const loginCopy: Record<SignupLanguage, LoginCopy> = {
@@ -34,6 +36,9 @@ export const loginCopy: Record<SignupLanguage, LoginCopy> = {
     googleChecking: 'Google-login controleren…',
     googleSuccess: 'Je bent ingelogd met Google.',
     googleError: 'Inloggen met Google is niet gelukt. Probeer opnieuw.',
+    googleSignupRequired:
+      'Maak eerst een account aan om Google te gebruiken. Heb je al een account met een wachtwoord? Log dan hieronder in.',
+    resendVerification: 'Bevestigingsmail opnieuw versturen',
     homeLabel: 'Dentalfind startpagina',
     languageLabel: 'Taal',
     emailPlaceholder: 'jij@voorbeeld.nl',
@@ -62,6 +67,9 @@ export const loginCopy: Record<SignupLanguage, LoginCopy> = {
     googleChecking: 'Checking your Google sign-in…',
     googleSuccess: 'You’re signed in with Google.',
     googleError: 'Google sign-in didn’t complete. Please try again.',
+    googleSignupRequired:
+      'Create an account to use Google sign-in. If you already use a password, log in below.',
+    resendVerification: 'Resend verification email',
     homeLabel: 'Dentalfind home',
     languageLabel: 'Language',
     emailPlaceholder: 'you@example.com',
@@ -89,6 +97,9 @@ export const loginCopy: Record<SignupLanguage, LoginCopy> = {
     googleChecking: 'Verificando tu inicio de sesión con Google…',
     googleSuccess: 'Iniciaste sesión con Google.',
     googleError: 'No se pudo iniciar sesión con Google. Volvé a intentarlo.',
+    googleSignupRequired:
+      'Crea una cuenta para iniciar sesión con Google. Si ya tienes una contraseña, inicia sesión abajo.',
+    resendVerification: 'Reenviar correo de verificación',
     homeLabel: 'Inicio de Dentalfind',
     languageLabel: 'Idioma',
     emailPlaceholder: 'tu@ejemplo.com',

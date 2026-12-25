@@ -4,10 +4,10 @@
  * Dentalfind
  * OpenAPI spec version: 0.1.0
  */
-import type { ProfessionalProfileInProfession } from './professionalProfileInProfession'
+import type { Profession } from './profession'
 
 export interface ProfessionalProfileIn {
   /** @maxLength 100 */
   city?: string
-  profession: ProfessionalProfileInProfession
+  profession: Profession
 }

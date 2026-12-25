@@ -1,12 +1,13 @@
 import type { FormEvent } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import type { SignupCredentials } from '../../services/mockSignupApi'
+import type { SignupCredentials } from '../../services/signupApi'
 import SignupField from './SignupField'
 import type { SignupCopy } from './signupCopy'
 
 type AccountCredentialsFormProps = {
   copy: SignupCopy
   initialValues: SignupCredentials
+  backLabel: string
   onBack: () => void
   onContinue: (credentials: SignupCredentials) => void
 }
@@ -14,6 +15,7 @@ type AccountCredentialsFormProps = {
 function AccountCredentialsForm({
   copy,
   initialValues,
+  backLabel,
   onBack,
   onContinue,
 }: AccountCredentialsFormProps) {
@@ -30,7 +32,7 @@ function AccountCredentialsForm({
     <div className="signup-form-view">
       <button className="signup-back" type="button" onClick={onBack}>
         <ArrowLeft size={15} />
-        {copy.backToChoice}
+        {backLabel}
       </button>
       <div className="signup-panel-heading">
         <span className="signup-step">02 / 03</span>

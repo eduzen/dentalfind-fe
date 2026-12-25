@@ -1,19 +1,11 @@
-import { useEffect, useMemo, useState, type MouseEvent, type ReactElement } from 'react'
-import { CheckCircle2, ShieldCheck } from 'lucide-react'
-import {
-  createMockSignup,
-  type PracticeSignupProfile,
-  type ProfessionalSignupProfile,
-  type SignupCredentials,
-  type SignupInput,
-  type SignupRole,
-} from '../../services/mockSignupApi'
+import { useEffect, useState, type MouseEvent, type ReactElement } from 'react'
+import { ShieldCheck } from 'lucide-react'
+import type { SignupCredentials, SignupRole } from '../../services/signupApi'
 import type { BrowserNavigate } from '../../hooks/useBrowserPath'
 import ThemeSelect, { type ThemeControlProps } from '../layout/ThemeSelect'
-import AccountCredentialsForm from './AccountCredentialsForm'
 import SignupChoice from './SignupChoice'
-import PracticeSignupForm from './PracticeSignupForm'
-import ProfessionalSignupForm from './ProfessionalSignupForm'
+import SignupMethodStep from './SignupMethodStep'
+import SignupProfileStep, { type SignupProfileMethod } from './SignupProfileStep'
 import { signupCopy, type SignupLanguage } from './signupCopy'
 import './signup.css'
 
@@ -25,26 +17,23 @@ type SignupPageProps = {
   navigate: BrowserNavigate
 }
 
-type SignupStep = 'choice' | 'credentials' | 'profile'
-type SignupStatus = 'idle' | 'submitting' | 'success' | 'error'
-type SignupRoute = { role: SignupRole | null; step: SignupStep } | null
+type RoleStep = 'method' | 'profile'
+type SignupRoute = { step: 'choice' } | { role: SignupRole; step: RoleStep } | null
 
 function getSignupRoute(pathname: string): SignupRoute {
-  const normalizedPath = pathname.replace(/\/+$/, '') || '/'
-  if (normalizedPath === '/sign-up') {
-    return { role: null, step: 'choice' }
-  }
+  const normalizedPath = pathname.replace(/\/+$/, '')
+  if (normalizedPath === '/sign-up') return { step: 'choice' }
 
   const match = normalizedPath.match(/^\/sign-up\/(work|practice)(?:\/(profile))?$/)
   if (!match) return null
 
   return {
     role: match[1] === 'work' ? 'professional' : 'practice',
-    step: match[2] ? 'profile' : 'credentials',
+    step: match[2] ? 'profile' : 'method',
   }
 }
 
-function rolePath(role: SignupRole, step: 'credentials' | 'profile'): string {
+function rolePath(role: SignupRole, step: RoleStep): string {
   const roleSlug = role === 'professional' ? 'work' : 'practice'
   return `/sign-up/${roleSlug}${step === 'profile' ? '/profile' : ''}`
 }
@@ -57,143 +46,102 @@ function SignupPage({
   navigate,
 }: SignupPageProps): ReactElement {
   const copy = signupCopy[language]
-  const route = useMemo(() => getSignupRoute(pathname), [pathname])
-  const [credentials, setCredentials] = useState<SignupCredentials | null>(null)
-  const [status, setStatus] = useState<SignupStatus>('idle')
-  const [submittedEmail, setSubmittedEmail] = useState('')
-  const step = route?.step === 'profile' && !credentials ? 'credentials' : route?.step
+  const route = getSignupRoute(pathname)
+  const [signupAccount, setSignupAccount] = useState<{
+    role: SignupRole
+    credentials: SignupCredentials
+  } | null>(null)
+  const googleEnabled = import.meta.env.VITE_GOOGLE_LOGIN_ENABLED === 'true'
+  const search = window.location.search
+  const googleResult = googleEnabled ? new URLSearchParams(search).get('google') : null
+  const role = route && route.step !== 'choice' ? route.role : null
+  const credentials = signupAccount?.role === role ? signupAccount.credentials : undefined
+  let profileMethod: SignupProfileMethod | null = null
+  if (googleResult === 'pending') {
+    profileMethod = { kind: 'google' }
+  } else if (credentials) {
+    profileMethod = { kind: 'email', credentials }
+  }
+
+  let redirect: string | null = null
+  if (!route) {
+    redirect = '/sign-up'
+  } else if (route.step === 'profile' && !profileMethod) {
+    redirect = rolePath(route.role, 'method')
+  } else {
+    const canonicalPath = route.step === 'choice' ? '/sign-up' : rolePath(route.role, route.step)
+    if (canonicalPath !== pathname) redirect = canonicalPath + search
+  }
 
   useEffect(() => {
-    if (!route) {
-      navigate('/sign-up', { replace: true })
-      return
-    }
+    if (redirect) navigate(redirect, { replace: true })
+  }, [navigate, redirect])
 
-    if (route.step === 'profile' && !credentials && route.role) {
-      navigate(rolePath(route.role, 'credentials'), { replace: true })
-      return
-    }
-
-    let canonicalPath = '/sign-up'
-    if (route.role) {
-      const step = route.step === 'profile' ? 'profile' : 'credentials'
-      canonicalPath = rolePath(route.role, step)
-    }
-
-    if (pathname !== canonicalPath) navigate(canonicalPath, { replace: true })
-  }, [credentials, navigate, pathname, route])
-
-  useEffect(() => {
-    setStatus('idle')
-    setSubmittedEmail('')
-  }, [pathname])
-
-  function chooseRole(role: SignupRole) {
-    setCredentials(null)
-    setStatus('idle')
-    setSubmittedEmail('')
-    navigate(rolePath(role, 'credentials'))
-  }
-
-  function continueToProfile(nextCredentials: SignupCredentials) {
-    if (!route?.role) return
-    setCredentials(nextCredentials)
-    setStatus('idle')
-    navigate(rolePath(route.role, 'profile'))
-  }
-
-  async function handleSignup(input: SignupInput) {
-    setStatus('submitting')
-    try {
-      const result = await createMockSignup(input)
-      setSubmittedEmail(result.email)
-      setStatus('success')
-    } catch {
-      setStatus('error')
-    }
-  }
-
-  function submitProfessionalProfile(profile: ProfessionalSignupProfile) {
-    if (credentials) void handleSignup({ ...credentials, ...profile, role: 'professional' })
-  }
-
-  function submitPracticeProfile(profile: PracticeSignupProfile) {
-    if (credentials) void handleSignup({ ...credentials, ...profile, role: 'practice' })
+  function chooseRole(nextRole: SignupRole) {
+    setSignupAccount(null)
+    navigate(rolePath(nextRole, 'method'))
   }
 
   function startOver() {
-    setCredentials(null)
-    setStatus('idle')
-    setSubmittedEmail('')
+    setSignupAccount(null)
     navigate('/sign-up')
   }
 
-  function backToCredentials() {
-    if (route?.role) navigate(rolePath(route.role, 'credentials'))
-  }
-
-  function navigateHome(event: MouseEvent<HTMLAnchorElement>): void {
+  function navigateLink(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return
     event.preventDefault()
-    navigate('/')
+    navigate(event.currentTarget.pathname)
   }
 
-  function renderSignupStep(): ReactElement | null {
-    if (step === 'choice') {
-      return <SignupChoice copy={copy} onChoose={chooseRole} />
-    }
+  function renderSignupStep() {
+    if (!route) return null
+    if (route.step === 'choice') return <SignupChoice copy={copy} onChoose={chooseRole} />
 
-    if (step === 'credentials' && route?.role) {
+    const { role, step } = route
+    if (step === 'method') {
       return (
-        <AccountCredentialsForm
+        <SignupMethodStep
+          key={role}
           copy={copy}
-          initialValues={credentials ?? { email: '', password: '' }}
+          role={role}
+          googleEnabled={googleEnabled}
+          googleResult={googleResult}
+          credentials={credentials}
           onBack={startOver}
-          onContinue={continueToProfile}
+          onContinue={(credentials) => {
+            setSignupAccount({ role, credentials })
+            navigate(rolePath(role, 'profile'))
+          }}
         />
       )
     }
 
-    if (step !== 'profile' || !credentials) return null
-
-    if (route?.role === 'professional') {
-      return (
-        <ProfessionalSignupForm
-          copy={copy}
-          email={credentials.email}
-          isSubmitting={status === 'submitting'}
-          onBack={backToCredentials}
-          onSubmit={submitProfessionalProfile}
-        />
-      )
-    }
-
-    if (route?.role === 'practice') {
-      return (
-        <PracticeSignupForm
-          copy={copy}
-          email={credentials.email}
-          isSubmitting={status === 'submitting'}
-          onBack={backToCredentials}
-          onSubmit={submitPracticeProfile}
-        />
-      )
-    }
-
-    return null
+    if (!profileMethod) return null
+    return (
+      <SignupProfileStep
+        key={`${role}:${profileMethod.kind}`}
+        copy={copy}
+        role={role}
+        method={profileMethod}
+        onBack={() => navigate(rolePath(role, 'method'))}
+        onNavigate={navigateLink}
+      />
+    )
   }
 
   return (
     <main className="signup-page">
       <header className="signup-nav">
         <div className="container signup-nav-inner">
-          <a className="brand" href="/" onClick={navigateHome} aria-label={copy.homeLabel}>
+          <a className="brand" href="/" onClick={navigateLink} aria-label={copy.homeLabel}>
             <span className="brand-mark">
               <span />
             </span>
             dentalfind<span className="brand-dot">.</span>
           </a>
           <div className="signup-nav-actions">
-            <a className="signup-page-home" href="/" onClick={navigateHome}>
+            <a className="signup-page-home" href="/" onClick={navigateLink}>
               {copy.pageBack}
             </a>
             <select
@@ -222,29 +170,14 @@ function SignupPage({
             </div>
           </div>
           <div className="signup-panel">
-            {status === 'success' ? (
-              <div className="signup-success" role="status">
-                <span className="signup-success-icon">
-                  <CheckCircle2 size={28} />
-                </span>
-                <h3>{copy.successTitle}</h3>
-                <p>
-                  {copy.successIntro} <strong>{submittedEmail}</strong>.
-                </p>
-                <p className="signup-mock-note">{copy.successNote}</p>
-                <button className="signup-back" type="button" onClick={startOver}>
-                  {copy.startOver}
-                </button>
-              </div>
-            ) : (
-              <>
-                {status === 'error' && (
-                  <p className="signup-error" role="alert">
-                    {copy.error}
-                  </p>
-                )}
-                {renderSignupStep()}
-              </>
+            {renderSignupStep()}
+            {route && route.step !== 'profile' && (
+              <p className="signup-login-prompt">
+                {copy.hasAccount}{' '}
+                <a href="/login" onClick={navigateLink}>
+                  {copy.logIn}
+                </a>
+              </p>
             )}
           </div>
         </div>
