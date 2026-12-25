@@ -3,6 +3,7 @@ import { ShieldCheck } from 'lucide-react'
 import type { BrowserNavigate } from '../../hooks/useBrowserPath'
 import type { SignupLanguage } from '../signup/signupCopy'
 import { loginCopy } from './loginCopy'
+import { login as loginWithApi } from '../../services/authApi'
 import LoginForm from './LoginForm'
 import '../signup/signup.css'
 import './login.css'
@@ -19,12 +20,19 @@ function LoginPage({ language, onLanguageChange, navigate }: LoginPageProps): Re
   const copy = loginCopy[language]
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [loginError, setLoginError] = useState('')
 
-  async function handleSubmit(_credentials: LoginCredentials): Promise<void> {
+  async function handleSubmit(credentials: LoginCredentials): Promise<void> {
     setIsSubmitting(true)
-    await new Promise((resolve) => setTimeout(resolve, 500))
-    setIsSubmitting(false)
-    setSubmitted(true)
+    setLoginError('')
+    try {
+      await loginWithApi(credentials)
+      setSubmitted(true)
+    } catch {
+      setLoginError(copy.loginFailed)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   function navigateHome(event: MouseEvent<HTMLAnchorElement>): void {
@@ -84,9 +92,23 @@ function LoginPage({ language, onLanguageChange, navigate }: LoginPageProps): Re
               <div className="signup-success" role="status">
                 <h3>{copy.successTitle}</h3>
                 <p>{copy.successMessage}</p>
+                <button
+                  className="button button-dark"
+                  type="button"
+                  onClick={() => navigate('/opportunities')}
+                >
+                  {copy.successAction}
+                </button>
               </div>
             ) : (
-              <LoginForm language={language} isSubmitting={isSubmitting} onSubmit={submitLogin} />
+              <>
+                {loginError && (
+                  <p className="login-error" role="alert">
+                    {loginError}
+                  </p>
+                )}
+                <LoginForm language={language} isSubmitting={isSubmitting} onSubmit={submitLogin} />
+              </>
             )}
             <p className="login-signup-prompt">
               {copy.noAccount}{' '}

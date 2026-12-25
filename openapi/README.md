@@ -1,50 +1,43 @@
 # Backend API contract
 
-Place the FastAPI-exported OpenAPI YAML at `openapi/schema.yml`, then run:
+The Django Ninja backend contract is committed at `../dentalfind/docs/openapi.json`.
+Orval reads that snapshot to generate the frontend API client and types:
 
 ```sh
 bun run api:generate
 bun run build
 ```
 
-The real backend contract has not been supplied yet. No placeholder endpoints are
-committed, and generation will fail until the schema is added.
-
-Commit the schema and the generated `src/api/generated/` files together. Generation
-is explicit: normal builds do not need a running backend or regenerate the client.
-Never hand-edit generated files.
-
-## Backend conventions
-
-- Set stable, descriptive `operation_id` values, such as `listDentists`.
-- Use route tags to group generated modules by feature.
-- Declare request bodies, success responses, and error response models.
-- Export the complete OpenAPI document, not just Pydantic component schemas.
+Generation is explicit; ordinary builds do not need a running backend or regenerate
+the client. Commit the backend OpenAPI snapshot with backend API changes, then
+regenerate `src/api/generated/` in this repository. Never hand-edit generated files.
 
 ## Frontend usage
 
 Orval generates TanStack Query hooks, query-key helpers, API functions, and models.
-The exact export names and paths depend on the contract's operation IDs and tags.
-Import generated hooks into components or wrap them in handwritten feature hooks.
-Use generated query-key helpers to invalidate affected queries after mutations.
+Use generated query keys when invalidating cached API data after mutations.
+Handwritten feature services may use the shared `src/api/client.ts` transport.
 
-All generated requests use `src/api/client.ts`. Hooks return parsed response bodies
-rather than `{ data, status, headers }` wrappers. Non-success HTTP responses throw
-`ApiError`, whose `status` and `data` preserve FastAPI validation/error details.
-Cancellation signals are forwarded to fetch. Empty responses return `undefined`.
-The client is intended for JSON/text APIs; add explicit binary/stream handling
-before generating endpoints that return files or streams.
+All requests include session credentials by default. `apiFetchWithCsrf` obtains a
+fresh token from `/api/auth/csrf` and adds `X-CSRFToken` to mutations. This matters
+because login creates a Django session and protected API endpoints use Django
+session authentication.
 
-Copy `.env.example` to `.env.local` to configure `VITE_API_URL`. It defaults to
-`http://localhost:8000`; FastAPI must allow your frontend origin through CORS.
-For production, set the public API URL before building. `/api` is only valid if
-infrastructure proxies that prefix to FastAPI; this static frontend does not
-provide an API proxy. No authentication scheme is assumed yet. Add credentials or
-authorization centrally in the shared request layer when the backend defines it.
+`VITE_API_URL` defaults to `http://localhost:8000`; generated API paths include the
+`/api/` prefix. For local development, the backend allows `http://localhost:5173`
+through `django-cors-headers`. Set `DJANGO_CORS_ALLOWED_ORIGINS` to the explicit
+frontend origin in other environments; wildcard origins are not compatible with
+credentialed requests.
+
+Non-success responses throw `ApiError`, whose `status` and `data` preserve the
+backend response. Cancellation signals are forwarded to fetch. Empty responses
+return `undefined`. The client is intended for JSON/text APIs; add explicit
+binary/stream handling before generating endpoints that return files or streams.
 
 The root TanStack Query provider uses a 30-second stale time, retries non-4xx query
-failures at most twice, and does not retry mutations. Existing mock signup/login
-flows are unchanged until real endpoints and their contract are available.
+failures at most twice, and does not retry mutations. Opportunity listings and
+applications use the live backend API. Signup remains a mock flow until it is
+connected to the registration and email-verification endpoints.
 
 Generated types do not validate responses at runtime. Keep Zod for form validation
 and add runtime response validation separately if needed.
@@ -52,6 +45,6 @@ and add runtime response validation separately if needed.
 ## Checks
 
 - `bun test` runs request-layer and query-default tests in `tests/` using Bun's
-  built-in runner and Node assertions (no running backend required).
-- After a schema update: regenerate, run `bun run build`, and review the generated
-  diff. CI can also regenerate and check for differences to detect stale output.
+  built-in runner.
+- After a backend schema update: run `bun run api:generate`, `bun run build`, and
+  review the generated diff. CI can also regenerate to detect stale output.

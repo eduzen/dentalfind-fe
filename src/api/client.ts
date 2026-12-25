@@ -13,8 +13,12 @@ export class ApiError<T = unknown> extends Error {
 }
 
 // Orval supplies serialized bodies, headers, and TanStack Query's abort signal.
+// Django session endpoints require cookies and a CSRF token on mutations.
 export async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(`${apiBaseUrl}/${path.replace(/^\/+/, '')}`, options)
+  const response = await fetch(`${apiBaseUrl}/${path.replace(/^\/+/, '')}`, {
+    credentials: 'include',
+    ...(options ?? {}),
+  })
   const text = await response.text()
   let data: unknown = undefined
 
@@ -37,4 +41,11 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
 
   // The OpenAPI contract provides static types, not runtime response validation.
   return data as T
+}
+
+export async function apiFetchWithCsrf<T>(path: string, options: RequestInit): Promise<T> {
+  const { csrf_token: csrfToken } = await apiFetch<{ csrf_token: string }>('/api/auth/csrf')
+  const headers = new Headers(options.headers)
+  headers.set('X-CSRFToken', csrfToken)
+  return apiFetch<T>(path, { ...options, headers, credentials: 'include' })
 }

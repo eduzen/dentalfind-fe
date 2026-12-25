@@ -16,6 +16,8 @@ type LoginCopy = {
   back: string
   successTitle: string
   successMessage: string
+  successAction: string
+  loginFailed: string
   error: string
   homeLabel: string
   languageLabel: string
@@ -40,8 +42,11 @@ export const loginCopy: Record<SignupLanguage, LoginCopy> = {
     noAccount: 'Nog geen account?',
     signUp: 'Meld je gratis aan',
     back: 'Terug naar Dentalfind',
-    successTitle: 'Inlogformulier verzonden',
-    successMessage: 'Dit is een demo. Inloggen is nog niet gekoppeld aan een accountservice.',
+    successTitle: 'Je bent ingelogd.',
+    successMessage: 'Je kunt nu solliciteren op vacatures.',
+    successAction: 'Bekijk vacatures',
+    loginFailed:
+      'Inloggen is niet gelukt. Controleer je gegevens en of je e-mailadres is bevestigd.',
     error: 'Vul een geldig e-mailadres en je wachtwoord in.',
   },
   en: {
@@ -61,8 +66,10 @@ export const loginCopy: Record<SignupLanguage, LoginCopy> = {
     noAccount: "Don't have an account yet?",
     signUp: 'Join for free',
     back: 'Back to Dentalfind',
-    successTitle: 'Login form submitted',
-    successMessage: 'This is a demo. Login is not yet connected to an account service.',
+    successTitle: 'You are logged in.',
+    successMessage: 'You can now apply for vacancies.',
+    successAction: 'Browse vacancies',
+    loginFailed: 'Login failed. Check your details and confirm your email address is verified.',
     error: 'Enter a valid email address and your password.',
   },
   es: {
@@ -82,9 +89,10 @@ export const loginCopy: Record<SignupLanguage, LoginCopy> = {
     noAccount: '¿Aún no tienes una cuenta?',
     signUp: 'Regístrate gratis',
     back: 'Volver a Dentalfind',
-    successTitle: 'Formulario enviado',
-    successMessage:
-      'Esto es una demostración. El inicio de sesión aún no está conectado a un servicio.',
+    successTitle: 'Has iniciado sesión.',
+    successMessage: 'Ya puedes solicitar vacantes.',
+    successAction: 'Ver vacantes',
+    loginFailed: 'No se pudo iniciar sesión. Comprueba tus datos y que tu correo esté verificado.',
     error: 'Introduce un correo electrónico válido y tu contraseña.',
   },
 }

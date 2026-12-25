@@ -18,22 +18,32 @@ import type { ReactElement } from 'react'
 import type { BrowserNavigate } from '../../hooks/useBrowserPath'
 import AppLink from '../layout/AppLink'
 import OpportunityCard from '../opportunities/OpportunityCard'
-import { filterOpportunities, opportunityCopy, type Language } from '../opportunities/opportunities'
+import { useOpportunityApplications } from '../../hooks/useOpportunityApplications'
+import { useOpportunities } from '../../hooks/useOpportunities'
+import {
+  filterOpportunities,
+  opportunityCopy,
+  type Language,
+  type Opportunity,
+} from '../opportunities/opportunities'
 import { homeCopy } from './homeCopy'
-import { homeOpportunities } from './homeOpportunities'
 import { useHomePageState } from './useHomePageState'
 
 type HomePageProps = {
   language: Language
   navigate: BrowserNavigate
 }
+const EMPTY_OPPORTUNITIES: Opportunity[] = []
 
 export default function HomePage({ language, navigate }: HomePageProps): ReactElement {
   const t = homeCopy[language]
   const opportunityText = opportunityCopy[language]
   const { mode, setMode, query, setQuery, location, setLocation, saved, toggleSaved } =
     useHomePageState()
-  const visibleOpportunities = filterOpportunities(homeOpportunities, query, '', 'all', language)
+  const { data, isPending, isError } = useOpportunities()
+  const items = data ?? EMPTY_OPPORTUNITIES
+  const { states: applicationStates, apply } = useOpportunityApplications()
+  const visibleOpportunities = filterOpportunities(items, query, location, 'all', language)
 
   function scrollToResults(): void {
     document.getElementById('results')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -189,18 +199,31 @@ export default function HomePage({ language, navigate }: HomePageProps): ReactEl
             <ChevronDown size={15} />
           </button>
         </div>
-        <div className="opportunity-grid">
-          {visibleOpportunities.length > 0 ? (
+        <div className="opportunity-grid" aria-busy={mode === 'work' && isPending}>
+          {mode === 'staff' ? (
+            <div className="empty-state" role="status">
+              {t.staffUnavailable}
+            </div>
+          ) : isPending ? (
+            <div className="empty-state" role="status">
+              {opportunityText.loading}
+            </div>
+          ) : isError ? (
+            <div className="empty-state" role="alert">
+              {opportunityText.loadError}
+            </div>
+          ) : visibleOpportunities.length > 0 ? (
             visibleOpportunities.map((item) => (
               <OpportunityCard
                 key={item.id}
                 opportunity={item}
                 language={language}
                 saved={saved.includes(item.id)}
+                applicationState={applicationStates[item.id] ?? 'idle'}
                 onToggleSave={() => toggleSaved(item.id)}
+                onApply={apply}
                 navigate={navigate}
                 headingLevel="h4"
-                signupPath="/sign-up"
               />
             ))
           ) : (

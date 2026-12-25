@@ -14,10 +14,10 @@ export const locationCopy = {
     timeout: 'Location request timed out. Try again or search by city or area.',
     showMap: 'Show map',
     hideMap: 'Hide map',
-    mapLabel: 'Map of matching demo practices',
+    mapLabel: 'Map of matching opportunities',
     mapLoading: 'Loading map…',
     mapPrivacy:
-      'Opening the map loads third-party OpenStreetMap tiles, sharing your IP address and map area with that service. Practice pins are approximate demo locations. Your exact location is not shown on the map.',
+      'Opening the map loads third-party OpenStreetMap tiles, sharing your IP address and map area with that service. Vacancy pins use coordinates supplied with each listing. Your exact location is not shown on the map.',
     distance: 'km away · straight-line estimate',
   },
   nl: {
@@ -35,10 +35,10 @@ export const locationCopy = {
     timeout: 'Het ophalen van je locatie duurde te lang. Probeer opnieuw of zoek op stad of regio.',
     showMap: 'Toon kaart',
     hideMap: 'Verberg kaart',
-    mapLabel: 'Kaart van passende demopraktijken',
+    mapLabel: 'Kaart van passende vacatures',
     mapLoading: 'Kaart laden…',
     mapPrivacy:
-      'De kaart laadt externe OpenStreetMap-tegels en deelt je IP-adres en het kaartgebied met die dienst. Praktijkmarkeringen zijn geschatte demolocaties. Je exacte locatie wordt niet op de kaart getoond.',
+      'De kaart laadt externe OpenStreetMap-tegels en deelt je IP-adres en het kaartgebied met die dienst. Vacaturemarkeringen gebruiken de coördinaten uit de vacature. Je exacte locatie wordt niet op de kaart getoond.',
     distance: 'km afstand · hemelsbrede schatting',
   },
   es: {
@@ -57,10 +57,10 @@ export const locationCopy = {
       'La solicitud de ubicación tardó demasiado. Inténtalo de nuevo o busca por ciudad o zona.',
     showMap: 'Mostrar mapa',
     hideMap: 'Ocultar mapa',
-    mapLabel: 'Mapa de clínicas de demostración coincidentes',
+    mapLabel: 'Mapa de las vacantes coincidentes',
     mapLoading: 'Cargando mapa…',
     mapPrivacy:
-      'El mapa carga imágenes externas de OpenStreetMap y comparte tu dirección IP y la zona del mapa con ese servicio. Los marcadores son ubicaciones de demostración aproximadas. Tu ubicación exacta no se muestra en el mapa.',
+      'El mapa carga imágenes externas de OpenStreetMap y comparte tu dirección IP y la zona del mapa con ese servicio. Los marcadores usan las coordenadas incluidas en cada oferta. Tu ubicación exacta no se muestra en el mapa.',
     distance: 'km de distancia · estimación en línea recta',
   },
 }

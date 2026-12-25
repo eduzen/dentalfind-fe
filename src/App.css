@@ -645,6 +645,29 @@
   place-items: center;
   color: #527b68;
 }
+.card-bottom .card-apply {
+  width: auto;
+  height: auto;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: inherit;
+  font-size: 11px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.card-apply:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.application-error {
+  margin: 8px 0 0;
+  color: #a34545;
+  font-size: 12px;
+}
 .empty-state {
   grid-column: 1/-1;
   padding: 25px;

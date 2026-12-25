@@ -4,65 +4,20 @@ export type Language = 'en' | 'nl' | 'es'
 
 export type OpportunityRole = 'dentalHygienist' | 'dentalAssistant' | 'dentist'
 
+export type ApplicationState = 'idle' | 'submitting' | 'applied' | 'login-required' | 'error'
+
 export type Opportunity = {
   id: string
   role: OpportunityRole
   clinic: string
   area: string
-  coordinates: Coordinates
+  coordinates: Coordinates | null
   type: 'temporary' | 'permanent'
-  time: Record<Language, string>
-  rate: Record<Language, string>
+  time: string
+  rate: string
   color: string
   initials: string
 }
-
-export const opportunities: Opportunity[] = [
-  {
-    id: 'de-jordaan-hygienist',
-    role: 'dentalHygienist',
-    clinic: 'Tandartspraktijk De Jordaan',
-    area: 'Amsterdam-West',
-    coordinates: { latitude: 52.374, longitude: 4.881 },
-    type: 'temporary',
-    time: { nl: '08:30 – 17:00', en: '08:30 – 17:00', es: '08:30 – 17:00' },
-    rate: { nl: '€ 55 – 65 / uur', en: '€ 55 – 65 / hour', es: '€ 55 – 65 / hora' },
-    color: 'mint',
-    initials: 'DJ',
-  },
-  {
-    id: 'studio-dental-assistant',
-    role: 'dentalAssistant',
-    clinic: 'Studio Dental Noord',
-    area: 'Amsterdam-Noord',
-    coordinates: { latitude: 52.401, longitude: 4.919 },
-    type: 'permanent',
-    time: {
-      nl: '32 – 40 uur per week',
-      en: '32 – 40 hours per week',
-      es: '32 – 40 horas por semana',
-    },
-    rate: {
-      nl: '€ 2.650 – 3.250 / maand',
-      en: '€ 2,650 – 3,250 / month',
-      es: '€ 2.650 – 3.250 / mes',
-    },
-    color: 'peach',
-    initials: 'SD',
-  },
-  {
-    id: 'kleine-wetering-dentist',
-    role: 'dentist',
-    clinic: 'De Kleine Wetering',
-    area: 'Amsterdam-Zuid',
-    coordinates: { latitude: 52.353, longitude: 4.89 },
-    type: 'temporary',
-    time: { nl: '09:00 – 18:00', en: '09:00 – 18:00', es: '09:00 – 18:00' },
-    rate: { nl: '€ 600 – 700 / dag', en: '€ 600 – 700 / day', es: '€ 600 – 700 / día' },
-    color: 'lavender',
-    initials: 'KW',
-  },
-]
 
 export const opportunityCopy = {
   en: {
@@ -75,7 +30,7 @@ export const opportunityCopy = {
     title: 'Find work that feels right.',
     intro:
       'Explore dental practices, flexible shifts and permanent roles. Find a place where you can make a difference.',
-    demo: 'Demo listings — these opportunities are examples, not live vacancies.',
+    live: 'Current vacancies published by practices.',
     search: 'Role, practice or keyword',
     location: 'City or area',
     type: 'Employment type',
@@ -85,8 +40,14 @@ export const opportunityCopy = {
     saved: 'Saved only',
     save: 'Save opportunity',
     unsave: 'Remove saved opportunity',
-    view: 'Join to connect',
+    apply: 'Apply',
+    applying: 'Applying…',
+    applied: 'Applied',
+    loginToApply: 'Log in to apply',
+    applyError: 'Application failed. Please try again.',
     results: 'opportunities found',
+    loading: 'Loading live vacancies…',
+    loadError: 'Vacancies could not be loaded. Please try again.',
     empty: 'No opportunities match your search.',
     hint: 'Try a different keyword, location or employment type.',
     reset: 'Clear filters',
@@ -101,7 +62,7 @@ export const opportunityCopy = {
     title: 'Vind werk dat bij je past.',
     intro:
       'Ontdek tandartspraktijken, flexibele diensten en vaste banen. Vind een plek waar jij het verschil maakt.',
-    demo: 'Demo-aanbod — deze kansen zijn voorbeelden, geen actuele vacatures.',
+    live: 'Actuele vacatures van praktijken.',
     search: 'Functie, praktijk of trefwoord',
     location: 'Stad of regio',
     type: 'Dienstverband',
@@ -111,8 +72,14 @@ export const opportunityCopy = {
     saved: 'Alleen bewaard',
     save: 'Bewaar vacature',
     unsave: 'Verwijder bewaarde vacature',
-    view: 'Meld je aan om te verbinden',
+    apply: 'Solliciteren',
+    applying: 'Bezig met solliciteren…',
+    applied: 'Aangemeld',
+    loginToApply: 'Log in om te solliciteren',
+    applyError: 'Solliciteren is niet gelukt. Probeer het opnieuw.',
     results: 'kansen gevonden',
+    loading: 'Actuele vacatures laden…',
+    loadError: 'Vacatures konden niet worden geladen. Probeer het opnieuw.',
     empty: 'Geen kansen gevonden voor je zoekopdracht.',
     hint: 'Probeer een ander trefwoord, een andere locatie of een ander dienstverband.',
     reset: 'Wis filters',
@@ -127,7 +94,7 @@ export const opportunityCopy = {
     title: 'Encuentra un trabajo a tu medida.',
     intro:
       'Explora clínicas dentales, turnos flexibles y puestos fijos. Encuentra un lugar donde marcar la diferencia.',
-    demo: 'Ofertas de demostración: son ejemplos, no vacantes reales.',
+    live: 'Vacantes actuales publicadas por clínicas.',
     search: 'Puesto, clínica o palabra clave',
     location: 'Ciudad o zona',
     type: 'Tipo de contrato',
@@ -137,8 +104,14 @@ export const opportunityCopy = {
     saved: 'Solo guardadas',
     save: 'Guardar oferta',
     unsave: 'Eliminar oferta guardada',
-    view: 'Regístrate para conectar',
+    apply: 'Solicitar',
+    applying: 'Enviando solicitud…',
+    applied: 'Solicitud enviada',
+    loginToApply: 'Inicia sesión para solicitar',
+    applyError: 'No se pudo enviar la solicitud. Inténtalo de nuevo.',
     results: 'oportunidades encontradas',
+    loading: 'Cargando vacantes actuales…',
+    loadError: 'No se pudieron cargar las vacantes. Inténtalo de nuevo.',
     empty: 'No hay ofertas que coincidan con tu búsqueda.',
     hint: 'Prueba otra palabra clave, ubicación o tipo de contrato.',
     reset: 'Borrar filtros',

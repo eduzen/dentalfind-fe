@@ -67,12 +67,11 @@ and [SPA routing guide](https://developers.cloudflare.com/workers/static-assets/
 ## Typed API and server state
 
 The frontend uses **Orval + TanStack Query** to generate typed API functions and
-hooks from the FastAPI OpenAPI contract. See [openapi/README.md](openapi/README.md)
-for schema setup, backend conventions, configuration, and usage.
+hooks from the Django backend's committed OpenAPI contract. See
+[openapi/README.md](openapi/README.md) for schema setup, configuration, and usage.
 
 ```sh
 cp .env.example .env.local
-# Add the backend's real schema at openapi/schema.yml first:
 bun run api:generate
 bun run build
 bun test
@@ -80,34 +79,36 @@ bun test
 
 Generated code lives in `src/api/generated/`; handwritten request behavior and
 query defaults live in `src/api/client.ts` and `src/api/queryClient.ts`. The app
-already mounts a shared `QueryClientProvider`. Existing mock flows remain intact
-until the backend contract is available.
+mounts a shared `QueryClientProvider`. Opportunity listings, applications, and
+login use the backend API; signup remains a mock flow.
 
 ## Public pages
 
-- `/opportunities` shows demo opportunities with keyword, location and employment
-  filters, in-page saved cards, and an empty-state reset. Search and cards show
-  role names, employment types, schedules and rates in the selected locale.
+- `/opportunities` reads live vacancies and supports keyword, location and
+  employment filters, saved cards, and an empty-state reset. Applications require
+  a signed-in account with a professional profile.
 - `/how-it-works` explains the professional and practice journeys with separate
-  steps and signup links.
+  steps and signup links. It identifies the signup flow and automatic matching as
+  unavailable.
 
 The homepage, `/opportunities`, `/how-it-works`, `/login` and `/sign-up` share the
 existing navigation and support English, Dutch and Spanish. The canonical auth
 paths are `/login` and `/sign-up` (with `/sign-up/work` and `/sign-up/practice`
 for role-specific signup); Dutch URL aliases are not supported. Reusable UI lives
 in `src/components/opportunities/OpportunityCard.tsx` and
-`src/components/how-it-works/HowItWorksSteps.tsx`. Demo data and translated page
-copy live alongside the components. Listings are not connected to a live API;
-joining currently opens the existing mock signup flow.
+`src/components/how-it-works/HowItWorksSteps.tsx`. Listings come from the Django
+API; signup remains unconnected to backend registration and email verification.
 
 ## Nearby search and maps
 
 On `/opportunities`, **Use my location** requests browser permission only after a
 click (HTTPS or localhost required). Coordinates stay in component memory and can
 be forgotten; they are not sent to the signup API or stored in local storage.
-Results sort by straight-line distance and can be limited to 5/10/25/50 km. The
-city/area text filter works without permission; it is not a geocoding service.
-All practice coordinates are approximate demo points, not verified addresses.
+Listings with coordinates sort by straight-line distance; entries without
+coordinates remain visible when a distance radius is selected. The city/area text
+filter works without permission; it is not a geocoding service.
+
+Vacancy coordinates come from each listing and are not independently verified.
 
 The optional map uses Leaflet and OpenStreetMap raster tiles, loaded only when
 **Show map** is clicked. The tile service receives the visitor's IP and visible

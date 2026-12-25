@@ -44,7 +44,7 @@ export const howItWorksCopy = {
     ctaText: 'Start with a free account, or take a look around first.',
     join: 'Join for free',
     browse: 'Explore opportunities',
-    note: 'Dentalfind is currently a demo. Listings and account creation use sample data; live applications and matching are not available yet.',
+    note: 'Vacancies are live; account creation is still a demo. Automated matching is not available yet.',
   },
   nl: {
     eyebrow: 'SAMEN VINDEN WE DE JUISTE MATCH',
@@ -91,7 +91,7 @@ export const howItWorksCopy = {
     ctaText: 'Begin met een gratis account of bekijk eerst de mogelijkheden.',
     join: 'Gratis aanmelden',
     browse: 'Bekijk kansen',
-    note: 'Dentalfind is momenteel een demo. Vacatures en registratie gebruiken voorbeeldgegevens; live solliciteren en matching zijn nog niet beschikbaar.',
+    note: 'Vacatures zijn actueel; registratie is nog een demo. Automatische matching is nog niet beschikbaar.',
   },
   es: {
     eyebrow: 'UNA MEJOR FORMA DE CONECTAR',
@@ -138,6 +138,6 @@ export const howItWorksCopy = {
     ctaText: 'Empieza con una cuenta gratuita o explora las oportunidades.',
     join: 'Regístrate gratis',
     browse: 'Explorar oportunidades',
-    note: 'Dentalfind es una demostración. Las ofertas y el registro usan datos de ejemplo; las solicitudes y conexiones reales aún no están disponibles.',
+    note: 'Las vacantes están activas; el registro sigue siendo una demostración. La coincidencia automática aún no está disponible.',
   },
 }
