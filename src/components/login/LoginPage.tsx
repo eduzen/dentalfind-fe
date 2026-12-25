@@ -1,5 +1,6 @@
-import { useState, type MouseEvent, type ReactElement } from 'react'
+import { useEffect, useState, type MouseEvent, type ReactElement } from 'react'
 import { ShieldCheck } from 'lucide-react'
+import { apiBaseUrl, apiFetch } from '../../api/client'
 import type { BrowserNavigate } from '../../hooks/useBrowserPath'
 import type { SignupLanguage } from '../signup/signupCopy'
 import { loginCopy } from './loginCopy'
@@ -17,6 +18,7 @@ type LoginPageProps = {
 }
 
 type LoginCredentials = { email: string; password: string }
+type GoogleLoginStatus = 'idle' | 'checking' | 'signed-in' | 'error'
 
 function LoginPage({
   language,
@@ -28,6 +30,40 @@ function LoginPage({
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [loginError, setLoginError] = useState('')
+  const googleEnabled = import.meta.env.VITE_GOOGLE_LOGIN_ENABLED === 'true'
+  const [googleStatus, setGoogleStatus] = useState<GoogleLoginStatus>(() => {
+    if (!googleEnabled) return 'idle'
+    const result = new URLSearchParams(window.location.search).get('google')
+    if (result === 'success') return 'checking'
+    return result === 'error' || result === 'unavailable' ? 'error' : 'idle'
+  })
+
+  useEffect(() => {
+    if (!googleEnabled || googleStatus === 'idle') return
+    const url = new URL(window.location.href)
+    if (url.searchParams.has('google')) {
+      url.searchParams.delete('google')
+      window.history.replaceState(window.history.state, '', url)
+    }
+    if (googleStatus !== 'checking') return
+
+    const controller = new AbortController()
+    void apiFetch<unknown>('/api/auth/me', { signal: controller.signal }).then(
+      (user) => {
+        if (controller.signal.aborted) return
+        const hasSession =
+          user !== null &&
+          typeof user === 'object' &&
+          'email' in user &&
+          typeof user.email === 'string'
+        setGoogleStatus(hasSession ? 'signed-in' : 'error')
+      },
+      () => {
+        if (!controller.signal.aborted) setGoogleStatus('error')
+      },
+    )
+    return () => controller.abort()
+  }, [googleEnabled, googleStatus])
 
   async function handleSubmit(credentials: LoginCredentials): Promise<void> {
     setIsSubmitting(true)
@@ -96,7 +132,22 @@ function LoginPage({
             </div>
           </div>
           <div className="signup-panel">
-            {submitted ? (
+            {googleStatus === 'checking' && <p role="status">{copy.googleChecking}</p>}
+            {googleStatus === 'signed-in' && (
+              <div className="signup-success" role="status">
+                <h3>{copy.googleSuccess}</h3>
+                <a href="/" onClick={navigateHome}>
+                  {copy.homeLabel}
+                </a>
+              </div>
+            )}
+            {googleStatus === 'error' && <p role="alert">{copy.googleError}</p>}
+            {googleEnabled && googleStatus !== 'signed-in' && googleStatus !== 'checking' && (
+              <a className="google-login-link" href={`${apiBaseUrl}/api/auth/google/start`}>
+                {copy.googleButton}
+              </a>
+            )}
+            {googleStatus === 'signed-in' ? null : submitted ? (
               <div className="signup-success" role="status">
                 <h3>{copy.successTitle}</h3>
                 <p>{copy.successMessage}</p>
