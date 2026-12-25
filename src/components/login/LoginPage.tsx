@@ -5,18 +5,25 @@ import type { SignupLanguage } from '../signup/signupCopy'
 import { loginCopy } from './loginCopy'
 import { login as loginWithApi } from '../../services/authApi'
 import LoginForm from './LoginForm'
+import ThemeSelect, { type ThemeControlProps } from '../layout/ThemeSelect'
 import '../signup/signup.css'
 import './login.css'
 
 type LoginPageProps = {
   language: SignupLanguage
   onLanguageChange: (language: SignupLanguage) => void
+  themeControl: ThemeControlProps
   navigate: BrowserNavigate
 }
 
 type LoginCredentials = { email: string; password: string }
 
-function LoginPage({ language, onLanguageChange, navigate }: LoginPageProps): ReactElement {
+function LoginPage({
+  language,
+  onLanguageChange,
+  themeControl,
+  navigate,
+}: LoginPageProps): ReactElement {
   const copy = loginCopy[language]
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -73,6 +80,7 @@ function LoginPage({ language, onLanguageChange, navigate }: LoginPageProps): Re
               <option value="en">EN</option>
               <option value="es">ES</option>
             </select>
+            <ThemeSelect language={language} {...themeControl} />
           </div>
         </div>
       </header>

@@ -9,9 +9,12 @@ import OpportunitiesPage from './components/opportunities/OpportunitiesPage'
 import SignupPage from './components/signup/SignupPage'
 import { useBrowserPath } from './hooks/useBrowserPath'
 import { useLanguage } from './hooks/useLanguage'
+import { useTheme } from './hooks/useTheme'
 
 function AppRoutes(): ReactElement {
   const { language, setLanguage } = useLanguage()
+  const { theme, setTheme } = useTheme()
+  const themeControl = { theme, onThemeChange: setTheme }
   const { pathname, navigate } = useBrowserPath()
 
   useEffect(() => {
@@ -25,7 +28,14 @@ function AppRoutes(): ReactElement {
   }, [pathname])
 
   if (pathname === '/login') {
-    return <LoginPage language={language} onLanguageChange={setLanguage} navigate={navigate} />
+    return (
+      <LoginPage
+        language={language}
+        onLanguageChange={setLanguage}
+        themeControl={themeControl}
+        navigate={navigate}
+      />
+    )
   }
 
   if (pathname === '/sign-up' || pathname.startsWith('/sign-up/')) {
@@ -33,6 +43,7 @@ function AppRoutes(): ReactElement {
       <SignupPage
         language={language}
         onLanguageChange={setLanguage}
+        themeControl={themeControl}
         pathname={pathname}
         navigate={navigate}
       />
@@ -56,6 +67,7 @@ function AppRoutes(): ReactElement {
     <PublicLayout
       language={language}
       onLanguageChange={setLanguage}
+      themeControl={themeControl}
       pathname={pathname}
       navigate={navigate}
     >

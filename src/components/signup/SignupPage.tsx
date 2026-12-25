@@ -9,6 +9,7 @@ import {
   type SignupRole,
 } from '../../services/mockSignupApi'
 import type { BrowserNavigate } from '../../hooks/useBrowserPath'
+import ThemeSelect, { type ThemeControlProps } from '../layout/ThemeSelect'
 import AccountCredentialsForm from './AccountCredentialsForm'
 import SignupChoice from './SignupChoice'
 import PracticeSignupForm from './PracticeSignupForm'
@@ -19,6 +20,7 @@ import './signup.css'
 type SignupPageProps = {
   language: SignupLanguage
   onLanguageChange: (language: SignupLanguage) => void
+  themeControl: ThemeControlProps
   pathname: string
   navigate: BrowserNavigate
 }
@@ -50,6 +52,7 @@ function rolePath(role: SignupRole, step: 'credentials' | 'profile'): string {
 function SignupPage({
   language,
   onLanguageChange,
+  themeControl,
   pathname,
   navigate,
 }: SignupPageProps): ReactElement {
@@ -203,6 +206,7 @@ function SignupPage({
               <option value="en">EN</option>
               <option value="es">ES</option>
             </select>
+            <ThemeSelect language={language} {...themeControl} />
           </div>
         </div>
       </header>
