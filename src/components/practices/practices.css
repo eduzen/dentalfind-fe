@@ -6,9 +6,9 @@
   gap: 1.25rem;
   padding: 1.5rem;
   margin-block: 0 3rem;
-  border: 1px solid #e4e9e3;
+  border: 1px solid light-dark(#e4e9e3, var(--dark-border));
   border-radius: 1rem;
-  background: #f3f7f1;
+  background: light-dark(#f3f7f1, var(--dark-surface));
 }
 .practices-entry h2 {
   margin: 0 0 0.35rem;
@@ -17,7 +17,7 @@
 .practices-entry p,
 .practices-filters p,
 .practices-results .map-controls p {
-  color: #536660;
+  color: light-dark(#536660, var(--dark-muted));
   font-size: 0.9rem;
 }
 .practices-filters p {
@@ -38,7 +38,7 @@
   width: 100%;
   padding: 1rem;
   border-radius: 0.75rem;
-  background: #eef4ed;
+  background: light-dark(#eef4ed, var(--dark-raised));
 }
 .practices-preview .text-link,
 .practices-results button.text-link {
@@ -46,7 +46,7 @@
   padding: 0.2rem 0;
   border: 0;
   background: none;
-  color: #254a40;
+  color: light-dark(#254a40, var(--dark-accent));
   cursor: pointer;
   text-decoration: underline;
 }
@@ -60,8 +60,8 @@
 }
 .practices-list li {
   padding: 1rem;
-  background: #fff;
-  border: 1px solid #e4e9e3;
+  background: light-dark(#fff, var(--dark-surface));
+  border: 1px solid light-dark(#e4e9e3, var(--dark-border));
   border-radius: 0.75rem;
   overflow-wrap: anywhere;
 }
@@ -76,12 +76,12 @@
   display: inline-block;
   margin-top: 0.6rem;
   padding: 0.2rem 0.55rem;
-  color: #5d4427;
-  background: #faf0e2;
+  color: light-dark(#5d4427, var(--dark-warm));
+  background: light-dark(#faf0e2, var(--dark-warm-surface));
   border-radius: 999px;
   font-size: 0.8rem;
 }
 .practice-status[data-verified='true'] {
-  color: #244b3e;
-  background: #e8f4ec;
+  color: light-dark(#244b3e, var(--dark-accent));
+  background: light-dark(#e8f4ec, var(--dark-muted-surface));
 }

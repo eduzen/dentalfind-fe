@@ -3,11 +3,13 @@ import { ArrowRight, Menu, X } from 'lucide-react'
 import type { BrowserNavigate } from '../../hooks/useBrowserPath'
 import type { Language } from '../opportunities/opportunities'
 import AppLink from './AppLink'
+import ThemeSelect, { type ThemeControlProps } from './ThemeSelect'
 import { siteCopy } from './siteCopy'
 
 type SiteHeaderProps = {
   language: Language
   onLanguageChange: (language: Language) => void
+  themeControl: ThemeControlProps
   pathname: string
   navigate: BrowserNavigate
 }
@@ -15,6 +17,7 @@ type SiteHeaderProps = {
 export default function SiteHeader({
   language,
   onLanguageChange,
+  themeControl,
   pathname,
   navigate,
 }: SiteHeaderProps): ReactElement {
@@ -80,6 +83,7 @@ export default function SiteHeader({
             <option value="en">EN</option>
             <option value="es">ES</option>
           </select>
+          <ThemeSelect language={language} {...themeControl} />
           <button className="login" onClick={() => navigate('/login')}>
             {t.login}
           </button>

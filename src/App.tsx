@@ -8,12 +8,15 @@ import LoginPage from './components/login/LoginPage'
 import OpportunitiesPage from './components/opportunities/OpportunitiesPage'
 import PracticesPage from './components/practices/PracticesPage'
 import SignupPage from './components/signup/SignupPage'
-import VerifyEmailPage from './components/signup/VerifyEmailPage'
+import VerifyEmailPage from './components/verify-email/VerifyEmailPage'
 import { useBrowserPath } from './hooks/useBrowserPath'
 import { useLanguage } from './hooks/useLanguage'
+import { useTheme } from './hooks/useTheme'
 
 function AppRoutes(): ReactElement {
   const { language, setLanguage } = useLanguage()
+  const { theme, setTheme } = useTheme()
+  const themeControl = { theme, onThemeChange: setTheme }
   const { pathname, navigate } = useBrowserPath()
 
   useEffect(() => {
@@ -27,7 +30,14 @@ function AppRoutes(): ReactElement {
   }, [pathname])
 
   if (pathname === '/login') {
-    return <LoginPage language={language} onLanguageChange={setLanguage} navigate={navigate} />
+    return (
+      <LoginPage
+        language={language}
+        onLanguageChange={setLanguage}
+        themeControl={themeControl}
+        navigate={navigate}
+      />
+    )
   }
 
   if (pathname === '/sign-up' || pathname.startsWith('/sign-up/')) {
@@ -35,6 +45,7 @@ function AppRoutes(): ReactElement {
       <SignupPage
         language={language}
         onLanguageChange={setLanguage}
+        themeControl={themeControl}
         pathname={pathname}
         navigate={navigate}
       />
@@ -43,14 +54,14 @@ function AppRoutes(): ReactElement {
 
   let page: ReactElement
   switch (pathname) {
+    case '/verify-email':
+      page = <VerifyEmailPage language={language} navigate={navigate} />
+      break
     case '/opportunities':
       page = <OpportunitiesPage language={language} navigate={navigate} />
       break
     case '/practices':
       page = <PracticesPage language={language} navigate={navigate} />
-      break
-    case '/verify-email':
-      page = <VerifyEmailPage language={language} navigate={navigate} />
       break
     case '/how-it-works':
       page = <HowItWorksPage language={language} navigate={navigate} />
@@ -64,6 +75,7 @@ function AppRoutes(): ReactElement {
     <PublicLayout
       language={language}
       onLanguageChange={setLanguage}
+      themeControl={themeControl}
       pathname={pathname}
       navigate={navigate}
     >

@@ -1,8 +1,8 @@
 import { useState, type FormEvent, type ReactElement } from 'react'
-import { appsAccountsApiUpdateProfessionalProfile } from '../../api/generated/auth/auth'
-import { Profession, type ProfessionalProfileOut } from '../../api/generated/models'
-import { csrfOptions } from '../../api/session'
+import { apiFetchWithCsrf } from '../../api/client'
+import type { ProfessionalProfileOut } from '../../api/generated/models'
 import { signupCopy, type SignupLanguage } from '../signup/signupCopy'
+import { isSignupProfession, signupProfessions } from '../signup/signupProfessions'
 import { loginCopy } from './loginCopy'
 
 type ProfessionalProfileFormProps = {
@@ -23,15 +23,16 @@ export default function ProfessionalProfileForm({
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
-    const profession = Object.values(Profession).find((value) => value === data.get('profession'))
-    if (!profession || status === 'saving' || disabled) return
+    const profession = data.get('profession')
+    if (!isSignupProfession(profession) || status === 'saving' || disabled) return
     setStatus('saving')
     try {
       onSave(
-        await appsAccountsApiUpdateProfessionalProfile(
-          { profession, city: String(data.get('city')).trim() },
-          await csrfOptions(),
-        ),
+        await apiFetchWithCsrf<ProfessionalProfileOut>('/api/auth/me/professional-profile', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ profession, city: String(data.get('city')).trim() }),
+        }),
       )
     } catch {
       setStatus('error')
@@ -48,7 +49,7 @@ export default function ProfessionalProfileForm({
           <option value="" disabled>
             {signup.placeholders.profession}
           </option>
-          {Object.values(Profession).map((value) => (
+          {signupProfessions.map((value) => (
             <option key={value} value={value}>
               {signup.professions[value]}
             </option>

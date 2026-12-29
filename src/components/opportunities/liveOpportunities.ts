@@ -1,44 +1,14 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { appsOpportunitiesApiListOpportunities as listOpportunities } from '../../api/generated/opportunities/opportunities'
-import type {
-  AppsOpportunitiesApiListOpportunitiesParams,
-  OpportunityOut,
-} from '../../api/generated/models'
-import { opportunityCopy, type Language, type Opportunity } from './opportunities'
-
-const roles = {
-  dentist: 'dentist',
-  hygienist: 'dentalHygienist',
-  dental_assistant: 'dentalAssistant',
-} as const
-
-export function toOpportunity(item: OpportunityOut): Opportunity {
-  const localized = (value: string) => ({ en: value, nl: value, es: value })
-  return {
-    id: `vacancy:${item.id}`,
-    vacancyId: item.id,
-    role: roles[item.role],
-    clinic: item.clinic,
-    area: item.area,
-    coordinates: item.coordinates,
-    type: item.type,
-    time: localized(item.time),
-    rate: localized(item.rate),
-    color: 'mint',
-    initials: item.clinic
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part.charAt(0))
-      .join('')
-      .toUpperCase(),
-  }
-}
+import type { AppsOpportunitiesApiListOpportunitiesParams } from '../../api/generated/models'
+import { opportunityRoles, toOpportunity } from '../../services/opportunitiesApi'
+import { opportunityCopy, type Language } from './opportunities'
 
 export function vacancySearch(search: string, language: Language) {
   const text = search.trim()
   const labels = opportunityCopy[language].roles
   // Django searches role codes. Translate exact localized role names without changing other keywords.
-  const role = Object.entries(roles).find(
+  const role = Object.entries(opportunityRoles).find(
     ([, label]) => labels[label].localeCompare(text, language, { sensitivity: 'base' }) === 0,
   )
   return role?.[0] ?? text

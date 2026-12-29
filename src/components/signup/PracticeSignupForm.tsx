@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import type { PracticeSignupProfile } from '../../services/signup'
+import type { PracticeSignupProfile } from '../../services/signupApi'
 import SignupField from './SignupField'
 import type { SignupCopy } from './signupCopy'
 
@@ -8,6 +8,7 @@ type PracticeSignupFormProps = {
   copy: SignupCopy
   email: string
   isSubmitting: boolean
+  backLabel: string
   onBack: () => void
   onSubmit: (profile: PracticeSignupProfile) => void
 }
@@ -16,6 +17,7 @@ function PracticeSignupForm({
   copy,
   email,
   isSubmitting,
+  backLabel,
   onBack,
   onSubmit,
 }: PracticeSignupFormProps) {
@@ -35,7 +37,7 @@ function PracticeSignupForm({
     <div className="signup-form-view">
       <button className="signup-back" type="button" onClick={onBack} disabled={isSubmitting}>
         <ArrowLeft size={15} />
-        {copy.backToCredentials}
+        {backLabel}
       </button>
       <div className="signup-panel-heading">
         <span className="signup-step">03 / 03</span>

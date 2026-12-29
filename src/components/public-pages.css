@@ -18,7 +18,7 @@
 .public-page-heading p,
 .how-step p,
 .how-cta p {
-  color: #62706b;
+  color: light-dark(#62706b, var(--dark-muted));
   font-size: 1rem;
   line-height: 1.8;
 }
@@ -27,9 +27,9 @@
   grid-template-columns: 1.5fr 1fr 1fr;
   gap: 20px;
   padding: 24px;
-  border: 1px solid #e4e8e2;
+  border: 1px solid light-dark(#e4e8e2, var(--dark-border));
   border-radius: 18px;
-  background: white;
+  background: light-dark(white, var(--dark-surface));
 }
 .opportunity-filters label > span {
   display: block;
@@ -42,8 +42,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #fbfaf7;
-  border: 1px solid #dce3dd;
+  background: light-dark(#fbfaf7, var(--dark-bg));
+  border: 1px solid light-dark(#dce3dd, var(--dark-input-border));
   border-radius: 8px;
   padding: 12px;
   width: 100%;
@@ -58,14 +58,14 @@
   min-width: 0;
 }
 .public-input:focus-within {
-  outline: 2px solid #286b51;
+  outline: 2px solid light-dark(#286b51, var(--dark-focus));
   outline-offset: 2px;
 }
 .public-input input:focus {
   outline: none;
 }
 .public-page :is(button, a, select):focus-visible {
-  outline: 2px solid #286b51;
+  outline: 2px solid light-dark(#286b51, var(--dark-focus));
   outline-offset: 4px;
 }
 .opportunity-results-bar {
@@ -91,10 +91,10 @@
   cursor: pointer;
 }
 .saved-filter input {
-  accent-color: #19332f;
+  accent-color: light-dark(#19332f, var(--dark-accent));
 }
 .demo-note {
-  color: #62706b;
+  color: light-dark(#62706b, var(--dark-muted));
   font-size: 0.85rem;
   line-height: 1.6;
   margin: 20px 0;
@@ -125,8 +125,8 @@
   gap: 24px;
 }
 .how-step {
-  background: white;
-  border: 1px solid #e4e8e2;
+  background: light-dark(white, var(--dark-surface));
+  border: 1px solid light-dark(#e4e8e2, var(--dark-border));
   border-radius: 20px;
   padding: 32px;
 }
@@ -141,18 +141,21 @@
   place-items: center;
   width: 56px;
   height: 56px;
-  background: #e4f0e8;
+  background: light-dark(#e4f0e8, var(--dark-muted-surface));
+  color: light-dark(#19332f, var(--dark-accent));
   border-radius: 16px;
 }
 .how-step:nth-child(2) .how-step-icon {
-  background: #fce8db;
+  background: light-dark(#fce8db, var(--dark-warm-surface));
+  color: light-dark(#19332f, var(--dark-warm));
 }
 .how-step:nth-child(3) .how-step-icon {
-  background: #ebe6f5;
+  background: light-dark(#ebe6f5, var(--dark-cool-surface));
+  color: light-dark(#19332f, var(--dark-cool));
 }
 .how-step-number {
   font-size: 1.8rem;
-  color: #62706b;
+  color: light-dark(#62706b, var(--dark-muted));
 }
 .how-step h2,
 .how-cta h2 {
@@ -166,7 +169,7 @@
 .how-cta {
   padding: 36px;
   margin-top: 48px;
-  background: #e4f0e8;
+  background: light-dark(#e4f0e8, var(--dark-muted-surface));
   border-radius: 20px;
   display: flex;
   align-items: center;
@@ -175,7 +178,7 @@
   flex-wrap: wrap;
 }
 .nav-links a[aria-current='page'] {
-  color: #286b51;
+  color: light-dark(#286b51, var(--dark-accent));
   text-decoration: underline;
   text-underline-offset: 6px;
 }

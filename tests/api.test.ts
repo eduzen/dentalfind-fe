@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'bun:test'
 
-import { ApiError, apiFetch } from '../src/api/client'
+import { ApiError, apiFetch, apiFetchWithCsrf } from '../src/api/client'
 import { queryClient } from '../src/api/queryClient'
 
 const originalFetch = globalThis.fetch
@@ -11,7 +11,7 @@ afterEach(() => {
   queryClient.clear()
 })
 
-test('returns JSON data and forwards request options, including cancellation', async () => {
+test('returns JSON data and forwards request options with session credentials', async () => {
   const controller = new AbortController()
   const options: RequestInit = {
     method: 'POST',
@@ -21,12 +21,16 @@ test('returns JSON data and forwards request options, including cancellation', a
   }
 
   globalThis.fetch = async (url, init) => {
-    assert.equal(url, 'http://localhost:8000/dentists')
-    assert.equal(init, options)
+    assert.equal(url, 'http://localhost:8000/api/opportunities')
+    assert.equal(init?.credentials, 'include')
+    assert.equal(init?.method, options.method)
+    assert.deepEqual(init?.headers, options.headers)
+    assert.equal(init?.body, options.body)
+    assert.equal(init?.signal, controller.signal)
     return Response.json({ id: 1 })
   }
 
-  assert.deepEqual(await apiFetch('/dentists', options), { id: 1 })
+  assert.deepEqual(await apiFetch('/api/opportunities', options), { id: 1 })
 })
 
 test('supports empty responses', async () => {
@@ -34,7 +38,35 @@ test('supports empty responses', async () => {
   assert.equal(await apiFetch('/empty'), undefined)
 })
 
-test('preserves Django Ninja validation details in ApiError', async () => {
+test('fetches a CSRF token before sending a credentialed mutation', async () => {
+  const requests: { url: string; init: RequestInit | undefined }[] = []
+  globalThis.fetch = async (input, init) => {
+    const url = String(input)
+    requests.push({ url, init })
+    if (url === 'http://localhost:8000/api/auth/csrf') {
+      return Response.json({ csrf_token: 'csrf-token' })
+    }
+
+    return Response.json({ id: 7 }, { status: 201 })
+  }
+
+  assert.deepEqual(
+    await apiFetchWithCsrf<{ id: number }>('/api/opportunities/12/applications', {
+      method: 'POST',
+    }),
+    { id: 7 },
+  )
+  assert.equal(requests.length, 2)
+  const csrfRequest = requests[0]!
+  const mutationRequest = requests[1]!
+  assert.equal(csrfRequest.init?.credentials, 'include')
+  assert.equal(mutationRequest.url, 'http://localhost:8000/api/opportunities/12/applications')
+  assert.equal(mutationRequest.init?.method, 'POST')
+  assert.equal(mutationRequest.init?.credentials, 'include')
+  assert.equal(new Headers(mutationRequest.init?.headers).get('X-CSRFToken'), 'csrf-token')
+})
+
+test('preserves backend validation details in ApiError', async () => {
   const data = { detail: [{ loc: ['body', 'email'], msg: 'Invalid email' }] }
   globalThis.fetch = async () => Response.json(data, { status: 422 })
 

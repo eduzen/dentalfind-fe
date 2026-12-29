@@ -1,14 +1,15 @@
 import type { FormEvent } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { Profession } from '../../api/generated/models'
-import type { ProfessionalSignupProfile } from '../../services/signup'
+import type { ProfessionalSignupProfile } from '../../services/signupApi'
 import SignupField from './SignupField'
 import type { SignupCopy } from './signupCopy'
+import { isSignupProfession, signupProfessions } from './signupProfessions'
 
 type ProfessionalSignupFormProps = {
   copy: SignupCopy
   email: string
   isSubmitting: boolean
+  backLabel: string
   onBack: () => void
   onSubmit: (profile: ProfessionalSignupProfile) => void
 }
@@ -17,16 +18,15 @@ function ProfessionalSignupForm({
   copy,
   email,
   isSubmitting,
+  backLabel,
   onBack,
   onSubmit,
 }: ProfessionalSignupFormProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
-    const profession = Object.values(Profession).find(
-      (value) => value === formData.get('profession'),
-    )
-    if (!profession) return
+    const profession = formData.get('profession')
+    if (!isSignupProfession(profession)) return
     onSubmit({
       firstName: String(formData.get('firstName')),
       lastName: String(formData.get('lastName')),
@@ -39,7 +39,7 @@ function ProfessionalSignupForm({
     <div className="signup-form-view">
       <button className="signup-back" type="button" onClick={onBack} disabled={isSubmitting}>
         <ArrowLeft size={15} />
-        {copy.backToCredentials}
+        {backLabel}
       </button>
       <div className="signup-panel-heading">
         <span className="signup-step">03 / 03</span>
@@ -80,7 +80,7 @@ function ProfessionalSignupForm({
               <option value="" disabled>
                 {copy.placeholders.profession}
               </option>
-              {Object.values(Profession).map((profession) => (
+              {signupProfessions.map((profession) => (
                 <option key={profession} value={profession}>
                   {copy.professions[profession]}
                 </option>

@@ -4,9 +4,11 @@ import { useEffect, useState, type MouseEvent, type ReactElement } from 'react'
 import { ApiError } from '../../api/client'
 import { getAppsAccountsApiCurrentUserQueryKey } from '../../api/generated/auth/auth'
 import type { LoginIn, ProfessionalProfileOut, UserOut } from '../../api/generated/models'
-import { getSession, googleEnabled, googleStartUrl, login, logout } from '../../api/session'
+import { getSession, googleEnabled, googleStartUrl, logout } from '../../api/session'
+import { login } from '../../services/authApi'
 import type { BrowserNavigate } from '../../hooks/useBrowserPath'
 import AppLink from '../layout/AppLink'
+import type { ThemeControlProps } from '../layout/ThemeSelect'
 import { practicesCopy } from '../practices/practicesCopy'
 import AuthHeader from '../signup/AuthHeader'
 import type { SignupLanguage } from '../signup/signupCopy'
@@ -19,10 +21,16 @@ import './login.css'
 type LoginPageProps = {
   language: SignupLanguage
   onLanguageChange: (language: SignupLanguage) => void
+  themeControl: ThemeControlProps
   navigate: BrowserNavigate
 }
 
-function LoginPage({ language, onLanguageChange, navigate }: LoginPageProps): ReactElement {
+function LoginPage({
+  language,
+  onLanguageChange,
+  themeControl,
+  navigate,
+}: LoginPageProps): ReactElement {
   const copy = loginCopy[language]
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<'loginFailed' | 'invalidCredentials' | 'logoutFailed' | null>(
@@ -154,6 +162,7 @@ function LoginPage({ language, onLanguageChange, navigate }: LoginPageProps): Re
       <AuthHeader
         language={language}
         onLanguageChange={onLanguageChange}
+        themeControl={themeControl}
         navigate={navigate}
         homeLabel={copy.homeLabel}
         backLabel={copy.back}

@@ -1,12 +1,12 @@
 .nearby-controls {
   margin-top: 20px;
   padding: 20px 24px;
-  border: 1px solid #dce3dd;
+  border: 1px solid light-dark(#dce3dd, var(--dark-border));
   border-radius: 18px;
-  background: #f1f6f0;
+  background: light-dark(#f1f6f0, var(--dark-raised));
 }
 .nearby-controls p {
-  color: #52645b;
+  color: light-dark(#52645b, var(--dark-muted));
   font-size: 0.9rem;
   line-height: 1.7;
 }
@@ -19,9 +19,9 @@
 }
 .nearby-actions select {
   padding: 10px;
-  border: 1px solid #dce3dd;
+  border: 1px solid light-dark(#dce3dd, var(--dark-input-border));
   border-radius: 8px;
-  background: white;
+  background: light-dark(white, var(--dark-surface));
   font: inherit;
 }
 .nearby-actions .text-link {
@@ -36,13 +36,52 @@
 .opportunities-map {
   height: 360px;
   width: 100%;
-  border: 1px solid #dce3dd;
+  border: 1px solid light-dark(#dce3dd, var(--dark-border));
   border-radius: 18px;
   margin-bottom: 24px;
   z-index: 0;
 }
+.opportunities-map.leaflet-container {
+  background: light-dark(#ddd, var(--dark-bg));
+}
+.opportunities-map:not(.leaflet-touch) .leaflet-bar {
+  box-shadow: 0 1px 5px light-dark(rgba(0, 0, 0, 0.65), var(--dark-shadow));
+}
+.opportunities-map.leaflet-touch .leaflet-bar {
+  border-color: light-dark(rgba(0, 0, 0, 0.2), var(--dark-input-border));
+}
+.opportunities-map .leaflet-bar a {
+  background-color: light-dark(#fff, var(--dark-surface));
+  border-bottom-color: light-dark(#ccc, var(--dark-input-border));
+  color: light-dark(black, var(--dark-text));
+}
+.opportunities-map .leaflet-bar a:is(:hover, :focus) {
+  background-color: light-dark(#f4f4f4, var(--dark-muted-surface));
+}
+.opportunities-map .leaflet-bar a.leaflet-disabled {
+  background-color: light-dark(#f4f4f4, var(--dark-muted-surface));
+  color: light-dark(#bbb, var(--dark-input-border));
+}
+.opportunities-map :is(.leaflet-popup-content-wrapper, .leaflet-popup-tip) {
+  background: light-dark(white, var(--dark-surface));
+  color: light-dark(#333, var(--dark-text));
+  box-shadow: 0 3px 14px light-dark(rgba(0, 0, 0, 0.4), var(--dark-shadow));
+}
+.opportunities-map.leaflet-container a.leaflet-popup-close-button {
+  color: light-dark(#757575, var(--dark-muted));
+}
+.opportunities-map.leaflet-container a.leaflet-popup-close-button:is(:hover, :focus) {
+  color: light-dark(#585858, var(--dark-accent));
+}
+.opportunities-map.leaflet-container .leaflet-control-attribution {
+  background: light-dark(rgba(255, 255, 255, 0.8), var(--dark-surface));
+  color: light-dark(#333, var(--dark-muted));
+}
+.opportunities-map .leaflet-control-attribution a {
+  color: light-dark(#0078a8, var(--dark-accent));
+}
 .distance-note {
   margin: 12px 0;
-  color: #286b51;
+  color: light-dark(#286b51, var(--dark-accent));
   font-size: 0.85rem;
 }

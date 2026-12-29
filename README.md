@@ -29,8 +29,9 @@ updates, API configuration and session behavior.
   see up to five per search; signed-in users can load more. The homepage and
   navigation both link to it. Results depend on available practice pins.
 - `/how-it-works` explains the professional and practice journeys. The homepage
-  showcase is labeled as a demo; `/opportunities` is the live marketplace.
-- `/sign-up` offers the professional and practice journeys. Email signup creates
+  previews live vacancies; `/opportunities` is the paginated marketplace.
+- `/sign-up` offers the professional and practice journeys, then asks how to sign up.
+  Email signup creates
   an inactive account and sends a verification email. `/verify-email` verifies
   it on explicit confirmation and can request a new link. Practice signup
   creates a pending ownership claim, not verified ownership.
@@ -38,7 +39,8 @@ updates, API configuration and session behavior.
   requires a signed-in account with a professional profile, which can be added
   after sign-in if the account does not have one.
 
-The public and authentication pages support English, Dutch and Spanish. The
+The public and authentication pages support English, Dutch and Spanish, and light,
+dark or system themes. The
 canonical signup paths are `/sign-up`, `/sign-up/work`, and `/sign-up/practice`.
 
 ### Google sign-in and signup

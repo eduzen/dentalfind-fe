@@ -1,10 +1,12 @@
 import type { MouseEvent, ReactElement } from 'react'
 import type { BrowserNavigate } from '../../hooks/useBrowserPath'
+import ThemeSelect, { type ThemeControlProps } from '../layout/ThemeSelect'
 import type { SignupLanguage } from './signupCopy'
 
 type AuthHeaderProps = {
   language: SignupLanguage
   onLanguageChange: (language: SignupLanguage) => void
+  themeControl: ThemeControlProps
   navigate: BrowserNavigate
   homeLabel: string
   backLabel: string
@@ -14,6 +16,7 @@ type AuthHeaderProps = {
 export default function AuthHeader({
   language,
   onLanguageChange,
+  themeControl,
   navigate,
   homeLabel,
   backLabel,
@@ -47,6 +50,7 @@ export default function AuthHeader({
             <option value="en">EN</option>
             <option value="es">ES</option>
           </select>
+          <ThemeSelect language={language} {...themeControl} />
         </div>
       </div>
     </header>

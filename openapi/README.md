@@ -29,10 +29,9 @@ README for the deployment and email settings.
 
 `src/api/client.ts` parses JSON, forwards abort signals, and throws `ApiError`
 with the HTTP status and parsed error body. Generated types do not validate
-responses at runtime. Session requests include cookies; `src/api/session.ts`
-fetches a fresh `/api/auth/csrf` token for each protected write, so it never
-reuses a token after Django rotates it. Public listings and email registration
-and verification don't need cookies.
+responses at runtime. Requests include Django session cookies by default.
+The shared `apiFetchWithCsrf` helper fetches a fresh `/api/auth/csrf` token before
+protected writes, so it never reuses a token after Django rotates it.
 
 Google redirects are browser navigations described in the backend README, not
 JSON operations in the snapshot. Google login and role-first signup are gated by

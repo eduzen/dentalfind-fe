@@ -1,5 +1,5 @@
 import { ArrowRight, BriefcaseBusiness, Building2 } from 'lucide-react'
-import type { SignupRole } from '../../services/signup'
+import type { SignupRole } from '../../services/signupApi'
 import type { SignupCopy } from './signupCopy'
 
 type SignupChoiceProps = {

@@ -12,25 +12,25 @@
 }
 .login-form-links a,
 .login-signup-prompt a {
-  color: #2e6b54;
+  color: light-dark(#2e6b54, var(--dark-accent));
   font-size: 12px;
   font-weight: 600;
 }
 .login-form-links a:hover,
 .login-signup-prompt a:hover {
-  color: #193c34;
+  color: light-dark(#193c34, var(--dark-focus));
 }
 .login-signup-prompt {
   margin: 22px 0 0;
   padding-top: 18px;
-  border-top: 1px solid #edf0ec;
-  color: #78867f;
+  border-top: 1px solid light-dark(#edf0ec, var(--dark-border));
+  color: light-dark(#78867f, var(--dark-muted));
   font-size: 12px;
   text-align: center;
 }
 .login-error {
   margin: -5px 0 0;
-  color: #a94442;
+  color: light-dark(#a94442, var(--dark-error));
   font-size: 12px;
 }
 @media (max-width: 760px) {

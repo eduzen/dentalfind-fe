@@ -2,6 +2,7 @@ import { MapPin, Search } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactElement } from 'react'
 import { AppsOpportunitiesApiListOpportunitiesType as EmploymentFilter } from '../../api/generated/models'
 import type { BrowserNavigate } from '../../hooks/useBrowserPath'
+import { useOpportunityApplications } from '../../hooks/useOpportunityApplications'
 import { useUserLocation } from '../../hooks/useUserLocation'
 import { useSavedOpportunities } from '../../hooks/useSavedOpportunities'
 import { distanceKm } from '../../services/location'
@@ -37,6 +38,7 @@ export default function OpportunitiesPage({
     type,
   })
   const { saved, toggleSaved } = useSavedOpportunities()
+  const { states: applicationStates, apply } = useOpportunityApplications()
   const [savedOnly, setSavedOnly] = useState(false)
   const nearby = locationCopy[language]
   const userLocation = useUserLocation()
@@ -212,6 +214,8 @@ export default function OpportunitiesPage({
             language={language}
             saved={saved.includes(item.id)}
             distanceKm={item.distance}
+            applicationState={applicationStates[item.id] ?? 'idle'}
+            onApply={apply}
             navigate={navigate}
             onToggleSave={() => toggleSaved(item.id)}
           />

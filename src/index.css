@@ -1,14 +1,45 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 :root {
+  color-scheme: light;
+  --dark-bg: #101a17;
+  --dark-surface: #182622;
+  --dark-raised: #20312b;
+  --dark-muted-surface: #253a32;
+  --dark-border: #39534a;
+  --dark-input-border: #60776d;
+  --dark-text: #e8f2ed;
+  --dark-muted: #b3c5bc;
+  --dark-accent: #8bd1b2;
+  --dark-focus: #92debb;
+  --dark-warm-surface: #422e23;
+  --dark-warm: #f3bd93;
+  --dark-error-surface: #442724;
+  --dark-error: #ffb4a9;
+  --dark-shadow: #0005;
+  --dark-cool-surface: #342d45;
+  --dark-cool: #d6c6fb;
+
+  --page-bg: light-dark(#fbfaf7, var(--dark-bg));
+  --page-text: light-dark(#19332f, var(--dark-text));
+  --focus-ring: light-dark(#2e6b54, var(--dark-focus));
+
   font-family: 'DM Sans', sans-serif;
-  color: #19332f;
-  background: #fbfaf7;
+  color: var(--page-text);
+  background: var(--page-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-weight: 400;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+  }
 }
 * {
   box-sizing: border-box;
@@ -32,6 +63,11 @@ a {
 button {
   color: inherit;
 }
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
 ::selection {
-  background: #d1e9de;
+  color: var(--page-text);
+  background: light-dark(#d1e9de, var(--dark-muted-surface));
 }
