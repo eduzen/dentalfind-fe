@@ -1,57 +1,45 @@
-# Backend API contract
+# Dentalfind API contract
 
-Place the FastAPI-exported OpenAPI YAML at `openapi/schema.yml`, then run:
+[`openapi.json`](../openapi.json) is a copy of the Django backend's committed
+`docs/openapi.json`. The copy is the input to Orval and is kept byte-for-byte
+rather than reformatted. To update it from a sibling backend checkout:
 
 ```sh
+# In ../dentalfind, run `just openapi` if the backend schema changed.
+cp ../dentalfind/docs/openapi.json openapi.json
 bun run api:generate
+bun run test
 bun run build
 ```
 
-The real backend contract has not been supplied yet. No placeholder endpoints are
-committed, and generation will fail until the schema is added.
+Commit the snapshot and any frontend adaptations together. Generated functions,
+React Query hooks and models live under `src/api/generated/`; that directory is
+ignored and must not be edited by hand. The development, test and build scripts
+regenerate it without a running backend or a schema download.
 
-Commit the schema and the generated `src/api/generated/` files together. Generation
-is explicit: normal builds do not need a running backend or regenerate the client.
-Never hand-edit generated files.
+## Browser requests
 
-## Backend conventions
+Set `VITE_API_URL` to the Django origin **without** `/api`. Both apps should use
+`localhost` locally (`http://localhost:5173` and `http://localhost:8000`). In
+production, use same-site HTTPS hosts, such as `https://dentalfind.nl` and
+`https://api.dentalfind.nl`. A `workers.dev` frontend is cross-site to the latter
+and cannot rely on its Django session cookies. Django must allow the exact
+frontend origin for credentialed CORS and trust it for CSRF. See the backend
+README for the deployment and email settings.
 
-- Set stable, descriptive `operation_id` values, such as `listDentists`.
-- Use route tags to group generated modules by feature.
-- Declare request bodies, success responses, and error response models.
-- Export the complete OpenAPI document, not just Pydantic component schemas.
+`src/api/client.ts` parses JSON, forwards abort signals, and throws `ApiError`
+with the HTTP status and parsed error body. Generated types do not validate
+responses at runtime. Session requests include cookies; `src/api/session.ts`
+fetches a fresh `/api/auth/csrf` token for each protected write, so it never
+reuses a token after Django rotates it. Public listings and email registration
+and verification don't need cookies.
 
-## Frontend usage
+Google redirects are browser navigations described in the backend README, not
+JSON operations in the snapshot. Google login and role-first signup are gated by
+`VITE_GOOGLE_LOGIN_ENABLED`. Keep the flag off until the Google callback, CORS and
+session cookies have been tested with a real provider account.
 
-Orval generates TanStack Query hooks, query-key helpers, API functions, and models.
-The exact export names and paths depend on the contract's operation IDs and tags.
-Import generated hooks into components or wrap them in handwritten feature hooks.
-Use generated query-key helpers to invalidate affected queries after mutations.
-
-All generated requests use `src/api/client.ts`. Hooks return parsed response bodies
-rather than `{ data, status, headers }` wrappers. Non-success HTTP responses throw
-`ApiError`, whose `status` and `data` preserve FastAPI validation/error details.
-Cancellation signals are forwarded to fetch. Empty responses return `undefined`.
-The client is intended for JSON/text APIs; add explicit binary/stream handling
-before generating endpoints that return files or streams.
-
-Copy `.env.example` to `.env.local` to configure `VITE_API_URL`. It defaults to
-`http://localhost:8000`; FastAPI must allow your frontend origin through CORS.
-For production, set the public API URL before building. `/api` is only valid if
-infrastructure proxies that prefix to FastAPI; this static frontend does not
-provide an API proxy. No authentication scheme is assumed yet. Add credentials or
-authorization centrally in the shared request layer when the backend defines it.
-
-The root TanStack Query provider uses a 30-second stale time, retries non-4xx query
-failures at most twice, and does not retry mutations. Existing mock signup/login
-flows are unchanged until real endpoints and their contract are available.
-
-Generated types do not validate responses at runtime. Keep Zod for form validation
-and add runtime response validation separately if needed.
-
-## Checks
-
-- `bun test` runs request-layer and query-default tests in `tests/` using Bun's
-  built-in runner and Node assertions (no running backend required).
-- After a schema update: regenerate, run `bun run build`, and review the generated
-  diff. CI can also regenerate and check for differences to detect stale output.
+The `/practices` discovery page uses the nearby practice search endpoint, which
+returns a five-result guest preview and paginated results for signed-in accounts.
+Practice management and location-catalog endpoints are available in the generated
+client but do not yet have dedicated frontend screens.

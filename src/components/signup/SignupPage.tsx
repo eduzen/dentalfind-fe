@@ -1,18 +1,23 @@
-import { useEffect, useMemo, useState, type MouseEvent, type ReactElement } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { CheckCircle2, ShieldCheck } from 'lucide-react'
-import {
-  createMockSignup,
-  type PracticeSignupProfile,
-  type ProfessionalSignupProfile,
-  type SignupCredentials,
-  type SignupInput,
-  type SignupRole,
-} from '../../services/mockSignupApi'
+import { useEffect, useMemo, useState, type ReactElement } from 'react'
+import { ApiError } from '../../api/client'
+import { googleEnabled, googleStartUrl } from '../../api/session'
 import type { BrowserNavigate } from '../../hooks/useBrowserPath'
+import {
+  finishGoogleSignup,
+  getGoogleSignup,
+  register,
+  type SignupCredentials,
+  type SignupProfile,
+  type SignupRole,
+} from '../../services/signup'
+import AppLink from '../layout/AppLink'
 import AccountCredentialsForm from './AccountCredentialsForm'
-import SignupChoice from './SignupChoice'
+import AuthHeader from './AuthHeader'
 import PracticeSignupForm from './PracticeSignupForm'
 import ProfessionalSignupForm from './ProfessionalSignupForm'
+import SignupChoice from './SignupChoice'
 import { signupCopy, type SignupLanguage } from './signupCopy'
 import './signup.css'
 
@@ -23,11 +28,15 @@ type SignupPageProps = {
   navigate: BrowserNavigate
 }
 
-type SignupStep = 'choice' | 'credentials' | 'profile'
-type SignupStatus = 'idle' | 'submitting' | 'success' | 'error'
-type SignupRoute = { role: SignupRole | null; step: SignupStep } | null
+type RoleStep = 'credentials' | 'profile'
+type SignupRoute = { step: 'choice'; role: null } | { step: RoleStep; role: SignupRole }
+type SignupSubmission = { pathname: string } & (
+  | { status: 'submitting' }
+  | { status: 'success'; email: string }
+  | { status: 'error'; detail?: string }
+)
 
-function getSignupRoute(pathname: string): SignupRoute {
+function getSignupRoute(pathname: string): SignupRoute | null {
   const normalizedPath = pathname.replace(/\/+$/, '') || '/'
   if (normalizedPath === '/sign-up') {
     return { role: null, step: 'choice' }
@@ -42,7 +51,7 @@ function getSignupRoute(pathname: string): SignupRoute {
   }
 }
 
-function rolePath(role: SignupRole, step: 'credentials' | 'profile'): string {
+function rolePath(role: SignupRole, step: RoleStep): string {
   const roleSlug = role === 'professional' ? 'work' : 'practice'
   return `/sign-up/${roleSlug}${step === 'profile' ? '/profile' : ''}`
 }
@@ -55,10 +64,25 @@ function SignupPage({
 }: SignupPageProps): ReactElement {
   const copy = signupCopy[language]
   const route = useMemo(() => getSignupRoute(pathname), [pathname])
-  const [credentials, setCredentials] = useState<SignupCredentials | null>(null)
-  const [status, setStatus] = useState<SignupStatus>('idle')
-  const [submittedEmail, setSubmittedEmail] = useState('')
-  const step = route?.step === 'profile' && !credentials ? 'credentials' : route?.step
+  const [draft, setDraft] = useState<{ role: SignupRole; credentials: SignupCredentials } | null>(
+    null,
+  )
+  const credentials = draft && draft.role === route?.role ? draft.credentials : null
+  const [submission, setSubmission] = useState<SignupSubmission | null>(null)
+  const current = submission?.pathname === pathname ? submission : null
+  if (submission && !current) setSubmission(null)
+  const status = current?.status
+  const needsGoogleSession = route?.step === 'profile' && !credentials && status !== 'success'
+  const googleSignup = useQuery({
+    queryKey: ['google-signup', route?.role],
+    enabled: googleEnabled && needsGoogleSession,
+    gcTime: 0,
+    queryFn: ({ signal }) => getGoogleSignup(signal),
+  })
+  const pendingGoogle =
+    needsGoogleSession && googleSignup.data?.role === route?.role ? googleSignup.data : null
+  const googleReturn = new URLSearchParams(window.location.search).get('google')
+  const googleFailed = googleEnabled && ['error', 'unavailable'].includes(googleReturn ?? '')
 
   useEffect(() => {
     if (!route) {
@@ -66,146 +90,157 @@ function SignupPage({
       return
     }
 
-    if (route.step === 'profile' && !credentials && route.role) {
-      navigate(rolePath(route.role, 'credentials'), { replace: true })
-      return
+    if (needsGoogleSession && route.role) {
+      if (googleEnabled && (googleSignup.isPending || googleSignup.isError)) return
+      if (!pendingGoogle) {
+        const suffix = googleEnabled && googleReturn === 'pending' ? '?google=error' : ''
+        navigate(rolePath(route.role, 'credentials') + suffix, { replace: true })
+        return
+      }
+      if (pendingGoogle.completed) {
+        navigate('/login', { replace: true })
+        return
+      }
     }
 
-    let canonicalPath = '/sign-up'
-    if (route.role) {
-      const step = route.step === 'profile' ? 'profile' : 'credentials'
-      canonicalPath = rolePath(route.role, step)
-    }
+    const canonicalPath = route.step === 'choice' ? '/sign-up' : rolePath(route.role, route.step)
 
     if (pathname !== canonicalPath) navigate(canonicalPath, { replace: true })
-  }, [credentials, navigate, pathname, route])
+  }, [
+    googleReturn,
+    googleSignup.isError,
+    googleSignup.isPending,
+    navigate,
+    needsGoogleSession,
+    pathname,
+    pendingGoogle,
+    route,
+  ])
 
-  useEffect(() => {
-    setStatus('idle')
-    setSubmittedEmail('')
-  }, [pathname])
-
-  function chooseRole(role: SignupRole) {
-    setCredentials(null)
-    setStatus('idle')
-    setSubmittedEmail('')
+  function chooseRole(role: SignupRole): void {
+    setDraft(null)
     navigate(rolePath(role, 'credentials'))
   }
 
-  function continueToProfile(nextCredentials: SignupCredentials) {
+  function continueToProfile(nextCredentials: SignupCredentials): void {
     if (!route?.role) return
-    setCredentials(nextCredentials)
-    setStatus('idle')
+    setDraft({ role: route.role, credentials: nextCredentials })
     navigate(rolePath(route.role, 'profile'))
   }
 
-  async function handleSignup(input: SignupInput) {
-    setStatus('submitting')
+  async function handleSignup(profile: SignupProfile): Promise<void> {
+    if (status === 'submitting' || (!credentials && !pendingGoogle)) return
+    const request = { pathname, status: 'submitting' } as const
+    setSubmission(request)
     try {
-      const result = await createMockSignup(input)
-      setSubmittedEmail(result.email)
-      setStatus('success')
-    } catch {
-      setStatus('error')
+      if (credentials) {
+        const result = await register(credentials, profile)
+        setSubmission((active) =>
+          active === request ? { pathname, status: 'success', email: result.email } : active,
+        )
+        setDraft((active) => (active === draft ? null : active))
+      } else {
+        await finishGoogleSignup(profile)
+        if (window.location.pathname === pathname) navigate('/login', { replace: true })
+      }
+    } catch (error) {
+      let detail: string | undefined
+      if (
+        error instanceof ApiError &&
+        error.status === 400 &&
+        typeof error.data === 'object' &&
+        error.data &&
+        'detail' in error.data &&
+        typeof error.data.detail === 'string'
+      ) {
+        detail = error.data.detail
+      }
+      setSubmission((active) =>
+        active === request ? { pathname, status: 'error', detail } : active,
+      )
     }
   }
 
-  function submitProfessionalProfile(profile: ProfessionalSignupProfile) {
-    if (credentials) void handleSignup({ ...credentials, ...profile, role: 'professional' })
-  }
-
-  function submitPracticeProfile(profile: PracticeSignupProfile) {
-    if (credentials) void handleSignup({ ...credentials, ...profile, role: 'practice' })
-  }
-
-  function startOver() {
-    setCredentials(null)
-    setStatus('idle')
-    setSubmittedEmail('')
+  function startOver(): void {
+    setDraft(null)
     navigate('/sign-up')
   }
 
-  function backToCredentials() {
+  function backToCredentials(): void {
     if (route?.role) navigate(rolePath(route.role, 'credentials'))
   }
 
-  function navigateHome(event: MouseEvent<HTMLAnchorElement>): void {
-    event.preventDefault()
-    navigate('/')
-  }
-
   function renderSignupStep(): ReactElement | null {
-    if (step === 'choice') {
+    if (!route) return null
+    if (route.step === 'choice') {
       return <SignupChoice copy={copy} onChoose={chooseRole} />
     }
 
-    if (step === 'credentials' && route?.role) {
+    if (route.step === 'credentials') {
       return (
-        <AccountCredentialsForm
-          copy={copy}
-          initialValues={credentials ?? { email: '', password: '' }}
-          onBack={startOver}
-          onContinue={continueToProfile}
-        />
+        <>
+          <AccountCredentialsForm
+            key={route.role}
+            copy={copy}
+            initialValues={credentials ?? { email: '', password: '' }}
+            onBack={startOver}
+            onContinue={continueToProfile}
+          />
+          {googleEnabled && (
+            <a className="google-login-link" href={googleStartUrl(route.role)}>
+              {copy.googleButton}
+            </a>
+          )}
+        </>
       )
     }
 
-    if (step !== 'profile' || !credentials) return null
+    const email = credentials?.email ?? pendingGoogle?.email
+    if (!email || pendingGoogle?.completed) {
+      if (!googleEnabled || !googleSignup.isError) return <p role="status">{copy.submitting}</p>
+      return (
+        <div>
+          <p role="alert">{copy.googleError}</p>
+          <button type="button" className="signup-back" onClick={backToCredentials}>
+            {copy.backToCredentials}
+          </button>
+        </div>
+      )
+    }
 
-    if (route?.role === 'professional') {
+    if (route.role === 'professional') {
       return (
         <ProfessionalSignupForm
           copy={copy}
-          email={credentials.email}
+          email={email}
           isSubmitting={status === 'submitting'}
           onBack={backToCredentials}
-          onSubmit={submitProfessionalProfile}
+          onSubmit={(profile) => void handleSignup({ ...profile, role: 'professional' })}
         />
       )
     }
 
-    if (route?.role === 'practice') {
-      return (
-        <PracticeSignupForm
-          copy={copy}
-          email={credentials.email}
-          isSubmitting={status === 'submitting'}
-          onBack={backToCredentials}
-          onSubmit={submitPracticeProfile}
-        />
-      )
-    }
-
-    return null
+    return (
+      <PracticeSignupForm
+        copy={copy}
+        email={email}
+        isSubmitting={status === 'submitting'}
+        onBack={backToCredentials}
+        onSubmit={(profile) => void handleSignup({ ...profile, role: 'practice' })}
+      />
+    )
   }
 
   return (
     <main className="signup-page">
-      <header className="signup-nav">
-        <div className="container signup-nav-inner">
-          <a className="brand" href="/" onClick={navigateHome} aria-label={copy.homeLabel}>
-            <span className="brand-mark">
-              <span />
-            </span>
-            dentalfind<span className="brand-dot">.</span>
-          </a>
-          <div className="signup-nav-actions">
-            <a className="signup-page-home" href="/" onClick={navigateHome}>
-              {copy.pageBack}
-            </a>
-            <select
-              className="language-select"
-              aria-label={copy.languageLabel}
-              value={language}
-              onChange={(event) => onLanguageChange(event.target.value as SignupLanguage)}
-            >
-              <option value="nl">NL</option>
-              <option value="en">EN</option>
-              <option value="es">ES</option>
-            </select>
-          </div>
-        </div>
-      </header>
+      <AuthHeader
+        language={language}
+        onLanguageChange={onLanguageChange}
+        navigate={navigate}
+        homeLabel={copy.homeLabel}
+        backLabel={copy.pageBack}
+        languageLabel={copy.languageLabel}
+      />
       <section className="signup-section">
         <div className="container signup-layout">
           <div className="signup-intro">
@@ -218,25 +253,25 @@ function SignupPage({
             </div>
           </div>
           <div className="signup-panel">
-            {status === 'success' ? (
+            {current?.status === 'success' ? (
               <div className="signup-success" role="status">
                 <span className="signup-success-icon">
                   <CheckCircle2 size={28} />
                 </span>
                 <h3>{copy.successTitle}</h3>
                 <p>
-                  {copy.successIntro} <strong>{submittedEmail}</strong>.
+                  {copy.successIntro} <strong>{current.email}</strong>.
                 </p>
-                <p className="signup-mock-note">{copy.successNote}</p>
-                <button className="signup-back" type="button" onClick={startOver}>
-                  {copy.startOver}
-                </button>
+                <p>{copy.successNote}</p>
+                <AppLink navigate={navigate} href="/verify-email" className="text-link">
+                  {copy.resendLink}
+                </AppLink>
               </div>
             ) : (
               <>
-                {status === 'error' && (
+                {(status === 'error' || googleFailed) && (
                   <p className="signup-error" role="alert">
-                    {copy.error}
+                    {current?.status === 'error' ? current.detail || copy.error : copy.googleError}
                   </p>
                 )}
                 {renderSignupStep()}

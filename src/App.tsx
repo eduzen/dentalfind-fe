@@ -6,7 +6,9 @@ import HowItWorksPage from './components/how-it-works/HowItWorksPage'
 import PublicLayout from './components/layout/PublicLayout'
 import LoginPage from './components/login/LoginPage'
 import OpportunitiesPage from './components/opportunities/OpportunitiesPage'
+import PracticesPage from './components/practices/PracticesPage'
 import SignupPage from './components/signup/SignupPage'
+import VerifyEmailPage from './components/signup/VerifyEmailPage'
 import { useBrowserPath } from './hooks/useBrowserPath'
 import { useLanguage } from './hooks/useLanguage'
 
@@ -43,6 +45,12 @@ function AppRoutes(): ReactElement {
   switch (pathname) {
     case '/opportunities':
       page = <OpportunitiesPage language={language} navigate={navigate} />
+      break
+    case '/practices':
+      page = <PracticesPage language={language} navigate={navigate} />
+      break
+    case '/verify-email':
+      page = <VerifyEmailPage language={language} navigate={navigate} />
       break
     case '/how-it-works':
       page = <HowItWorksPage language={language} navigate={navigate} />

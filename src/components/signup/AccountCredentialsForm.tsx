@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import type { SignupCredentials } from '../../services/mockSignupApi'
+import type { SignupCredentials } from '../../services/signup'
 import SignupField from './SignupField'
 import type { SignupCopy } from './signupCopy'
 

@@ -24,6 +24,7 @@ test('handles the antimeridian and antipodal points', () => {
 
 test('demo practices have valid coordinates near Amsterdam', () => {
   for (const item of opportunities) {
+    assert.ok(item.coordinates)
     assert.ok(Math.abs(item.coordinates.latitude) <= 90)
     assert.ok(Math.abs(item.coordinates.longitude) <= 180)
     assert.ok(distanceKm(amsterdam, item.coordinates) < 10)

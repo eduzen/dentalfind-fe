@@ -19,6 +19,8 @@ import type { BrowserNavigate } from '../../hooks/useBrowserPath'
 import AppLink from '../layout/AppLink'
 import OpportunityCard from '../opportunities/OpportunityCard'
 import { filterOpportunities, opportunityCopy, type Language } from '../opportunities/opportunities'
+import { practicesCopy } from '../practices/practicesCopy'
+import '../practices/practices.css'
 import { homeCopy } from './homeCopy'
 import { homeOpportunities } from './homeOpportunities'
 import { useHomePageState } from './useHomePageState'
@@ -115,6 +117,18 @@ export default function HomePage({ language, navigate }: HomePageProps): ReactEl
         </div>
       </section>
 
+      <div className="container">
+        <section className="practices-entry" aria-labelledby="nearby-practices-entry">
+          <div>
+            <h2 id="nearby-practices-entry">{practicesCopy[language].title}</h2>
+            <p>{practicesCopy[language].homeIntro}</p>
+          </div>
+          <AppLink className="button button-dark" href="/practices" navigate={navigate}>
+            {practicesCopy[language].title} <ArrowRight size={16} aria-hidden="true" />
+          </AppLink>
+        </section>
+      </div>
+
       <section className="search-section container" id="opportunities">
         <div className="section-heading">
           <div>
@@ -136,8 +150,7 @@ export default function HomePage({ language, navigate }: HomePageProps): ReactEl
               </button>
             </div>
             <span className="market-note">
-              <span className="green-dot" />{' '}
-              {mode === 'work' ? t.workAvailability : t.staffAvailability}
+              <span className="green-dot" /> {opportunityText.demo}
             </span>
           </div>
           <div className="search-bar">

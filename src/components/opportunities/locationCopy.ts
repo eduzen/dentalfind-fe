@@ -14,10 +14,11 @@ export const locationCopy = {
     timeout: 'Location request timed out. Try again or search by city or area.',
     showMap: 'Show map',
     hideMap: 'Hide map',
-    mapLabel: 'Map of matching demo practices',
+    mapLabel: 'Map of matching vacancies',
+    noPins: 'None of the displayed vacancies have a map location.',
     mapLoading: 'Loading map…',
     mapPrivacy:
-      'Opening the map loads third-party OpenStreetMap tiles, sharing your IP address and map area with that service. Practice pins are approximate demo locations. Your exact location is not shown on the map.',
+      'Opening the map loads third-party OpenStreetMap tiles, sharing your IP address and map area with that service. Pins are shown only for vacancies with coordinates. Your exact location is not shown on the map.',
     distance: 'km away · straight-line estimate',
   },
   nl: {
@@ -35,10 +36,11 @@ export const locationCopy = {
     timeout: 'Het ophalen van je locatie duurde te lang. Probeer opnieuw of zoek op stad of regio.',
     showMap: 'Toon kaart',
     hideMap: 'Verberg kaart',
-    mapLabel: 'Kaart van passende demopraktijken',
+    mapLabel: 'Kaart met passende vacatures',
+    noPins: 'Geen van de getoonde vacatures heeft een locatie op de kaart.',
     mapLoading: 'Kaart laden…',
     mapPrivacy:
-      'De kaart laadt externe OpenStreetMap-tegels en deelt je IP-adres en het kaartgebied met die dienst. Praktijkmarkeringen zijn geschatte demolocaties. Je exacte locatie wordt niet op de kaart getoond.',
+      'De kaart laadt externe OpenStreetMap-tegels en deelt je IP-adres en het kaartgebied met die dienst. Alleen vacatures met coördinaten krijgen een markering. Je exacte locatie wordt niet op de kaart getoond.',
     distance: 'km afstand · hemelsbrede schatting',
   },
   es: {
@@ -57,10 +59,11 @@ export const locationCopy = {
       'La solicitud de ubicación tardó demasiado. Inténtalo de nuevo o busca por ciudad o zona.',
     showMap: 'Mostrar mapa',
     hideMap: 'Ocultar mapa',
-    mapLabel: 'Mapa de clínicas de demostración coincidentes',
+    mapLabel: 'Mapa de las vacantes que coinciden',
+    noPins: 'Ninguna de las vacantes mostradas tiene ubicación en el mapa.',
     mapLoading: 'Cargando mapa…',
     mapPrivacy:
-      'El mapa carga imágenes externas de OpenStreetMap y comparte tu dirección IP y la zona del mapa con ese servicio. Los marcadores son ubicaciones de demostración aproximadas. Tu ubicación exacta no se muestra en el mapa.',
+      'El mapa carga imágenes externas de OpenStreetMap y comparte tu dirección IP y la zona del mapa con ese servicio. Solo se muestran marcadores para las vacantes con coordenadas. Tu ubicación exacta no se muestra en el mapa.',
     distance: 'km de distancia · estimación en línea recta',
   },
 }

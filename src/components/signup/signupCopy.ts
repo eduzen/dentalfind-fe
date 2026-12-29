@@ -1,3 +1,5 @@
+import type { Profession } from '../../api/generated/models'
+
 export type SignupLanguage = 'nl' | 'en' | 'es'
 
 export type SignupCopy = {
@@ -43,7 +45,7 @@ export type SignupCopy = {
     practiceName: string
     phone: string
   }
-  professions: string[]
+  professions: Record<Profession, string>
   passwordHint: string
   consent: string
   submit: string
@@ -51,7 +53,9 @@ export type SignupCopy = {
   successTitle: string
   successIntro: string
   successNote: string
-  startOver: string
+  resendLink: string
+  googleButton: string
+  googleError: string
   error: string
 }
 
@@ -100,16 +104,25 @@ export const signupCopy: Record<SignupLanguage, SignupCopy> = {
       practiceName: 'Bijv. Tandartspraktijk De Jordaan',
       phone: '+31 6 12345678',
     },
-    professions: ['Tandarts', 'Mondhygiënist', 'Tandartsassistent', 'Preventieassistent', 'Anders'],
+    professions: {
+      dentist: 'Tandarts',
+      hygienist: 'Mondhygiënist',
+      receptionist: 'Receptionist',
+      dental_assistant: 'Tandartsassistent',
+      prevention_assistant: 'Preventieassistent',
+      other: 'Anders',
+    },
     passwordHint: 'Minimaal 8 tekens.',
     consent: 'Door verder te gaan ga je akkoord met de voorwaarden en privacyverklaring.',
     submit: 'Maak mijn profiel aan',
     submitting: 'Even geduld…',
-    successTitle: 'Je demo-aanmelding is gelukt!',
-    successIntro: 'We hebben je gegevens ontvangen voor',
+    successTitle: 'Controleer je inbox',
+    successIntro: 'We hebben een bevestigingslink gestuurd naar',
     successNote:
-      'Dit is nog een prototype: er is geen account aangemaakt en er is geen e-mail verstuurd.',
-    startOver: 'Opnieuw beginnen',
+      'Bevestig je e-mailadres voordat je inlogt. Eigenaarschap van een praktijk wordt apart beoordeeld.',
+    resendLink: 'Nieuwe bevestigingslink aanvragen',
+    googleButton: 'Aanmelden met Google',
+    googleError: 'Aanmelden met Google is niet gelukt. Begin opnieuw of gebruik je e-mailadres.',
     error: 'Aanmelden lukte niet. Probeer het nog eens.',
   },
   en: {
@@ -156,21 +169,24 @@ export const signupCopy: Record<SignupLanguage, SignupCopy> = {
       practiceName: 'e.g. Dental Practice De Jordaan',
       phone: '+31 6 12345678',
     },
-    professions: [
-      'Dentist',
-      'Dental hygienist',
-      'Dental assistant',
-      'Prevention assistant',
-      'Other',
-    ],
+    professions: {
+      dentist: 'Dentist',
+      hygienist: 'Dental hygienist',
+      receptionist: 'Receptionist',
+      dental_assistant: 'Dental assistant',
+      prevention_assistant: 'Prevention assistant',
+      other: 'Other',
+    },
     passwordHint: 'At least 8 characters.',
     consent: 'By continuing, you agree to the terms and privacy policy.',
     submit: 'Create my profile',
     submitting: 'Please wait…',
-    successTitle: 'Your demo signup was successful!',
-    successIntro: 'We received your details for',
-    successNote: 'This is still a prototype: no account was created and no email was sent.',
-    startOver: 'Start over',
+    successTitle: 'Check your inbox',
+    successIntro: 'We sent a verification link to',
+    successNote: 'Verify your email before signing in. Practice ownership is reviewed separately.',
+    resendLink: 'Request another verification link',
+    googleButton: 'Sign up with Google',
+    googleError: 'Google signup didn’t complete. Start again or use your email address.',
     error: 'Signup failed. Please try again.',
   },
   es: {
@@ -217,22 +233,25 @@ export const signupCopy: Record<SignupLanguage, SignupCopy> = {
       practiceName: 'Por ejemplo, Clínica Dental De Jordaan',
       phone: '+31 6 12345678',
     },
-    professions: [
-      'Dentista',
-      'Higienista dental',
-      'Auxiliar dental',
-      'Asistente de prevención',
-      'Otro',
-    ],
+    professions: {
+      dentist: 'Dentista',
+      hygienist: 'Higienista dental',
+      receptionist: 'Recepcionista',
+      dental_assistant: 'Auxiliar dental',
+      prevention_assistant: 'Asistente de prevención',
+      other: 'Otro',
+    },
     passwordHint: 'Al menos 8 caracteres.',
     consent: 'Al continuar, aceptas las condiciones y la política de privacidad.',
     submit: 'Crear mi perfil',
     submitting: 'Un momento…',
-    successTitle: '¡Tu registro de prueba se ha completado!',
-    successIntro: 'Hemos recibido tus datos para',
+    successTitle: 'Revisa tu bandeja de entrada',
+    successIntro: 'Enviamos un enlace de verificación a',
     successNote:
-      'Esto sigue siendo un prototipo: no se creó ninguna cuenta ni se envió ningún correo.',
-    startOver: 'Empezar de nuevo',
+      'Verifica tu correo antes de iniciar sesión. La titularidad de la clínica se revisa por separado.',
+    resendLink: 'Solicitar otro enlace de verificación',
+    googleButton: 'Registrarse con Google',
+    googleError: 'No se completó el registro con Google. Empieza de nuevo o usa tu correo.',
     error: 'No se pudo completar el registro. Inténtalo de nuevo.',
   },
 }

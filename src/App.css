@@ -636,7 +636,7 @@
   font-size: 11px;
   color: #305747;
 }
-.card-bottom a {
+.card-bottom > a {
   width: 27px;
   height: 27px;
   border-radius: 50%;
@@ -644,6 +644,19 @@
   display: grid;
   place-items: center;
   color: #527b68;
+}
+.application-action {
+  max-width: 62%;
+  margin-left: auto;
+  text-align: right;
+  font-size: 0.8rem;
+}
+.application-action button {
+  border: 0;
+  background: transparent;
+  color: #305747;
+  cursor: pointer;
+  text-decoration: underline;
 }
 .empty-state {
   grid-column: 1/-1;
@@ -699,11 +712,30 @@
   .container {
     width: calc(100% - 40px);
   }
-  .nav-links {
-    gap: 18px;
-  }
   .nav-actions {
     gap: 15px;
+  }
+  .menu-toggle {
+    display: block;
+    padding: 4px;
+  }
+  .menu-toggle svg {
+    width: 21px;
+  }
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #fbfaf7;
+    padding: 20px 22px;
+    box-shadow: 0 12px 15px #183b3410;
+    flex-direction: column;
+    gap: 19px;
+  }
+  .nav-links.open {
+    display: flex;
   }
   .hero {
     gap: 18px;
@@ -755,28 +787,6 @@
   }
   .nav-actions {
     gap: 17px;
-  }
-  .menu-toggle {
-    display: block;
-    padding: 4px;
-  }
-  .menu-toggle svg {
-    width: 21px;
-  }
-  .nav-links {
-    display: none;
-    position: absolute;
-    top: 67px;
-    left: 0;
-    right: 0;
-    background: #fbfaf7;
-    padding: 20px 22px;
-    box-shadow: 0 12px 15px #183b3410;
-    flex-direction: column;
-    gap: 19px;
-  }
-  .nav-links.open {
-    display: flex;
   }
   .hero {
     display: flex;

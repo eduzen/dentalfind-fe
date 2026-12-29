@@ -6,10 +6,11 @@ export type OpportunityRole = 'dentalHygienist' | 'dentalAssistant' | 'dentist'
 
 export type Opportunity = {
   id: string
+  vacancyId?: number
   role: OpportunityRole
   clinic: string
   area: string
-  coordinates: Coordinates
+  coordinates: Coordinates | null
   type: 'temporary' | 'permanent'
   time: Record<Language, string>
   rate: Record<Language, string>
@@ -86,7 +87,19 @@ export const opportunityCopy = {
     save: 'Save opportunity',
     unsave: 'Remove saved opportunity',
     view: 'Join to connect',
-    results: 'opportunities found',
+    results: 'opportunities shown',
+    loadedOnly: 'The map, distance and saved filters use the listings loaded so far.',
+    loading: 'Loading vacancies…',
+    loadError: 'Couldn’t load vacancies.',
+    retry: 'Try again',
+    more: 'Load more',
+    apply: 'Apply',
+    applying: 'Applying…',
+    applied: 'Application submitted',
+    signInToApply: 'Sign in to apply',
+    profileRequired: 'Add a professional profile to apply',
+    vacancyClosed: 'This vacancy is no longer available.',
+    applyError: 'Couldn’t submit your application. Try again.',
     empty: 'No opportunities match your search.',
     hint: 'Try a different keyword, location or employment type.',
     reset: 'Clear filters',
@@ -112,7 +125,20 @@ export const opportunityCopy = {
     save: 'Bewaar vacature',
     unsave: 'Verwijder bewaarde vacature',
     view: 'Meld je aan om te verbinden',
-    results: 'kansen gevonden',
+    results: 'vacatures getoond',
+    loadedOnly:
+      'De kaart, afstandsfilter en bewaarde vacatures gebruiken alleen geladen vacatures.',
+    loading: 'Vacatures laden…',
+    loadError: 'Vacatures konden niet worden geladen.',
+    retry: 'Probeer opnieuw',
+    more: 'Meer laden',
+    apply: 'Solliciteer',
+    applying: 'Sollicitatie versturen…',
+    applied: 'Sollicitatie verstuurd',
+    signInToApply: 'Log in om te solliciteren',
+    profileRequired: 'Voeg een professioneel profiel toe om te solliciteren',
+    vacancyClosed: 'Deze vacature is niet meer beschikbaar.',
+    applyError: 'Je sollicitatie kon niet worden verstuurd. Probeer opnieuw.',
     empty: 'Geen kansen gevonden voor je zoekopdracht.',
     hint: 'Probeer een ander trefwoord, een andere locatie of een ander dienstverband.',
     reset: 'Wis filters',
@@ -138,7 +164,20 @@ export const opportunityCopy = {
     save: 'Guardar oferta',
     unsave: 'Eliminar oferta guardada',
     view: 'Regístrate para conectar',
-    results: 'oportunidades encontradas',
+    results: 'vacantes mostradas',
+    loadedOnly:
+      'El mapa, la distancia y las ofertas guardadas solo usan las vacantes que ya has cargado.',
+    loading: 'Cargando vacantes…',
+    loadError: 'No se pudieron cargar las vacantes.',
+    retry: 'Reintentar',
+    more: 'Cargar más',
+    apply: 'Postularme',
+    applying: 'Enviando solicitud…',
+    applied: 'Solicitud enviada',
+    signInToApply: 'Inicia sesión para postularte',
+    profileRequired: 'Añade un perfil profesional para postularte',
+    vacancyClosed: 'Esta vacante ya no está disponible.',
+    applyError: 'No se pudo enviar la solicitud. Inténtalo de nuevo.',
     empty: 'No hay ofertas que coincidan con tu búsqueda.',
     hint: 'Prueba otra palabra clave, ubicación o tipo de contrato.',
     reset: 'Borrar filtros',

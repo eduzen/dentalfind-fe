@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "bun run api:generate && vite",
     "api:generate": "orval --config orval.config.ts",
-    "test": "bun test",
-    "build": "tsc -b && vite build",
+    "test": "bun run api:generate && bun test",
+    "build": "bun run api:generate && tsc -b && vite build",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt .",

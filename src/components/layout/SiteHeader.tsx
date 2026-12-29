@@ -57,6 +57,14 @@ export default function SiteHeader({
           >
             {t.how}
           </AppLink>
+          <AppLink
+            href="/practices"
+            navigate={navigate}
+            onNavigate={closeMenu}
+            aria-current={pathname === '/practices' ? 'page' : undefined}
+          >
+            {t.practicesDirectory}
+          </AppLink>
           <AppLink href="/sign-up/practice" navigate={navigate} onNavigate={closeMenu}>
             {t.practices}
           </AppLink>

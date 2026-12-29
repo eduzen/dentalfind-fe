@@ -1,5 +1,6 @@
 import { MapPin, Search } from 'lucide-react'
-import { useMemo, useState, type ReactElement } from 'react'
+import { useEffect, useMemo, useState, type ReactElement } from 'react'
+import { AppsOpportunitiesApiListOpportunitiesType as EmploymentFilter } from '../../api/generated/models'
 import type { BrowserNavigate } from '../../hooks/useBrowserPath'
 import { useUserLocation } from '../../hooks/useUserLocation'
 import { useSavedOpportunities } from '../../hooks/useSavedOpportunities'
@@ -7,7 +8,8 @@ import { distanceKm } from '../../services/location'
 import MapView from '../maps/MapView'
 import OpportunityCard from './OpportunityCard'
 import { locationCopy } from './locationCopy'
-import { filterOpportunities, opportunities, opportunityCopy, type Language } from './opportunities'
+import { opportunityCopy, type Language } from './opportunities'
+import { useLiveOpportunities, vacancySearch } from './liveOpportunities'
 import '../public-pages.css'
 import '../maps/maps.css'
 
@@ -23,7 +25,17 @@ export default function OpportunitiesPage({
   const t = opportunityCopy[language]
   const [query, setQuery] = useState('')
   const [location, setLocation] = useState('')
-  const [type, setType] = useState('all')
+  const [type, setType] = useState<EmploymentFilter>('all')
+  const [keywords, setKeywords] = useState({ query: '', location: '' })
+  useEffect(() => {
+    const timer = window.setTimeout(() => setKeywords({ query, location }), 300)
+    return () => window.clearTimeout(timer)
+  }, [query, location])
+  const listings = useLiveOpportunities({
+    search: vacancySearch(keywords.query, language),
+    location: keywords.location.trim(),
+    type,
+  })
   const { saved, toggleSaved } = useSavedOpportunities()
   const [savedOnly, setSavedOnly] = useState(false)
   const nearby = locationCopy[language]
@@ -32,28 +44,28 @@ export default function OpportunitiesPage({
   const [showMap, setShowMap] = useState(false)
   const visible = useMemo(
     () =>
-      filterOpportunities(opportunities, query, location, type, language)
+      (listings.data?.items ?? [])
         .filter((item) => !savedOnly || saved.includes(item.id))
         .map((item) => ({
           ...item,
-          distance: userLocation.coordinates
-            ? distanceKm(userLocation.coordinates, item.coordinates)
-            : undefined,
+          distance:
+            userLocation.coordinates && item.coordinates
+              ? distanceKm(userLocation.coordinates, item.coordinates)
+              : undefined,
         }))
         .filter(
           (item) =>
-            item.distance === undefined || radius === 'all' || item.distance <= Number(radius),
+            radius === 'all' || (item.distance !== undefined && item.distance <= Number(radius)),
         )
-        .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0)),
-    [query, location, type, language, savedOnly, saved, userLocation.coordinates, radius],
+        .sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity)),
+    [listings.data, savedOnly, saved, userLocation.coordinates, radius],
   )
   const markers = useMemo(
     () =>
-      visible.map((item) => ({
-        id: item.id,
-        position: item.coordinates,
-        label: `${item.clinic} — ${item.area}`,
-      })),
+      visible.flatMap(({ id, coordinates, clinic, area }) => {
+        if (!coordinates) return []
+        return [{ id, position: coordinates, label: `${clinic} — ${area}` }]
+      }),
     [visible],
   )
 
@@ -65,6 +77,7 @@ export default function OpportunitiesPage({
   function resetFilters(): void {
     setQuery('')
     setLocation('')
+    setKeywords({ query: '', location: '' })
     setType('all')
     setSavedOnly(false)
     clearLocation()
@@ -94,7 +107,10 @@ export default function OpportunitiesPage({
         </label>
         <label>
           <span>{t.type}</span>
-          <select value={type} onChange={(event) => setType(event.target.value)}>
+          <select
+            value={type}
+            onChange={(event) => setType(event.target.value as EmploymentFilter)}
+          >
             <option value="all">{t.all}</option>
             <option value="temporary">{t.temporary}</option>
             <option value="permanent">{t.permanent}</option>
@@ -135,7 +151,7 @@ export default function OpportunitiesPage({
       </div>
       <div className="opportunity-results-bar">
         <p role="status">
-          {visible.length} {t.results}
+          {listings.data && `${visible.length} / ${listings.data.count} ${t.results}`}
         </p>
         <label className="saved-filter">
           <input
@@ -149,7 +165,24 @@ export default function OpportunitiesPage({
           {t.reset}
         </button>
       </div>
-      <p className="demo-note">{t.demo}</p>
+      {listings.hasNextPage && (savedOnly || userLocation.coordinates || showMap) && (
+        <p>{t.loadedOnly}</p>
+      )}
+      {listings.isPending && <p role="status">{t.loading}</p>}
+      {listings.isError && (
+        <p role="alert">
+          {t.loadError}{' '}
+          <button
+            type="button"
+            className="text-link"
+            onClick={() =>
+              void (listings.isFetchNextPageError ? listings.fetchNextPage() : listings.refetch())
+            }
+          >
+            {t.retry}
+          </button>
+        </p>
+      )}
       <div className="map-controls">
         <button
           type="button"
@@ -164,7 +197,11 @@ export default function OpportunitiesPage({
       </div>
       {showMap && (
         <div id="opportunity-map">
-          <MapView markers={markers} label={nearby.mapLabel} loadingLabel={nearby.mapLoading} />
+          {markers.length ? (
+            <MapView markers={markers} label={nearby.mapLabel} loadingLabel={nearby.mapLoading} />
+          ) : (
+            <p>{nearby.noPins}</p>
+          )}
         </div>
       )}
       <div className="opportunity-grid">
@@ -179,7 +216,7 @@ export default function OpportunitiesPage({
             onToggleSave={() => toggleSaved(item.id)}
           />
         ))}
-        {visible.length === 0 && (
+        {!listings.isPending && !listings.isError && visible.length === 0 && (
           <div className="empty-state">
             <h2>{t.empty}</h2>
             <p>{t.hint}</p>
@@ -189,6 +226,16 @@ export default function OpportunitiesPage({
           </div>
         )}
       </div>
+      {listings.hasNextPage && !listings.isFetchNextPageError && (
+        <button
+          type="button"
+          className="button button-dark"
+          disabled={listings.isFetching}
+          onClick={() => void listings.fetchNextPage()}
+        >
+          {listings.isFetchingNextPage ? t.loading : t.more}
+        </button>
+      )}
     </section>
   )
 }

@@ -15,22 +15,29 @@ type LoginCopy = {
   signUp: string
   back: string
   successTitle: string
-  successMessage: string
+  loginFailed: string
+  invalidCredentials: string
+  logoutFailed: string
+  profileHint: string
+  profileError: string
+  logout: string
+  browse: string
+  resendLink: string
   error: string
   homeLabel: string
   languageLabel: string
   emailPlaceholder: string
   googleButton: string
-  googleChecking: string
-  googleSuccess: string
+  checking: string
+  googleSignupRequired: string
   googleError: string
 }
 
 export const loginCopy: Record<SignupLanguage, LoginCopy> = {
   nl: {
     googleButton: 'Doorgaan met Google',
-    googleChecking: 'Google-login controleren…',
-    googleSuccess: 'Je bent ingelogd met Google.',
+    checking: 'Sessie controleren…',
+    googleSignupRequired: 'Er is geen account gekoppeld aan dit Google-account. Meld je eerst aan.',
     googleError: 'Inloggen met Google is niet gelukt. Probeer opnieuw.',
     homeLabel: 'Dentalfind startpagina',
     languageLabel: 'Taal',
@@ -48,14 +55,22 @@ export const loginCopy: Record<SignupLanguage, LoginCopy> = {
     noAccount: 'Nog geen account?',
     signUp: 'Meld je gratis aan',
     back: 'Terug naar Dentalfind',
-    successTitle: 'Inlogformulier verzonden',
-    successMessage: 'Dit is een demo. Inloggen is nog niet gekoppeld aan een accountservice.',
+    successTitle: 'Je bent ingelogd',
+    loginFailed: 'Inloggen is niet gelukt. Probeer opnieuw.',
+    invalidCredentials:
+      'Het e-mailadres of wachtwoord is onjuist, of je e-mailadres is nog niet bevestigd.',
+    logoutFailed: 'Uitloggen is niet gelukt. Probeer opnieuw.',
+    logout: 'Uitloggen',
+    profileHint: 'Voeg een professioneel profiel toe om op vacatures te solliciteren.',
+    profileError: 'Je profiel kon niet worden opgeslagen. Probeer opnieuw.',
+    browse: 'Bekijk vacatures',
+    resendLink: 'Nieuwe bevestigingslink aanvragen',
     error: 'Vul een geldig e-mailadres en je wachtwoord in.',
   },
   en: {
     googleButton: 'Continue with Google',
-    googleChecking: 'Checking your Google sign-in…',
-    googleSuccess: 'You’re signed in with Google.',
+    checking: 'Checking your session…',
+    googleSignupRequired: 'No account is linked to this Google account. Sign up first.',
     googleError: 'Google sign-in didn’t complete. Please try again.',
     homeLabel: 'Dentalfind home',
     languageLabel: 'Language',
@@ -73,14 +88,22 @@ export const loginCopy: Record<SignupLanguage, LoginCopy> = {
     noAccount: "Don't have an account yet?",
     signUp: 'Join for free',
     back: 'Back to Dentalfind',
-    successTitle: 'Login form submitted',
-    successMessage: 'This is a demo. Login is not yet connected to an account service.',
+    successTitle: 'You’re signed in',
+    loginFailed: 'Couldn’t sign in. Please try again.',
+    invalidCredentials: 'The email or password is incorrect, or your email isn’t verified yet.',
+    logoutFailed: 'Couldn’t sign out. Please try again.',
+    logout: 'Sign out',
+    profileHint: 'Add a professional profile to apply for vacancies.',
+    profileError: 'Couldn’t save your profile. Try again.',
+    browse: 'Browse vacancies',
+    resendLink: 'Request another verification link',
     error: 'Enter a valid email address and your password.',
   },
   es: {
     googleButton: 'Continuar con Google',
-    googleChecking: 'Verificando tu inicio de sesión con Google…',
-    googleSuccess: 'Iniciaste sesión con Google.',
+    checking: 'Comprobando tu sesión…',
+    googleSignupRequired:
+      'No hay una cuenta vinculada a esta cuenta de Google. Regístrate primero.',
     googleError: 'No se pudo iniciar sesión con Google. Volvé a intentarlo.',
     homeLabel: 'Inicio de Dentalfind',
     languageLabel: 'Idioma',
@@ -98,9 +121,16 @@ export const loginCopy: Record<SignupLanguage, LoginCopy> = {
     noAccount: '¿Aún no tienes una cuenta?',
     signUp: 'Regístrate gratis',
     back: 'Volver a Dentalfind',
-    successTitle: 'Formulario enviado',
-    successMessage:
-      'Esto es una demostración. El inicio de sesión aún no está conectado a un servicio.',
+    successTitle: 'Has iniciado sesión',
+    loginFailed: 'No se pudo iniciar sesión. Inténtalo de nuevo.',
+    invalidCredentials:
+      'El correo o la contraseña no son correctos, o aún no has verificado tu correo.',
+    logoutFailed: 'No se pudo cerrar la sesión. Inténtalo de nuevo.',
+    logout: 'Cerrar sesión',
+    profileHint: 'Añade un perfil profesional para postularte a vacantes.',
+    profileError: 'No se pudo guardar tu perfil. Inténtalo de nuevo.',
+    browse: 'Ver vacantes',
+    resendLink: 'Solicitar otro enlace de verificación',
     error: 'Introduce un correo electrónico válido y tu contraseña.',
   },
 }

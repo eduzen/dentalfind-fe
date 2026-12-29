@@ -2,6 +2,7 @@ import { ArrowUpRight, CalendarDays, Heart, MapPin } from 'lucide-react'
 import type { ReactElement } from 'react'
 import type { BrowserNavigate } from '../../hooks/useBrowserPath'
 import AppLink from '../layout/AppLink'
+import ApplyButton from './ApplyButton'
 import { locationCopy } from './locationCopy'
 import { opportunityCopy, type Language, type Opportunity } from './opportunities'
 
@@ -49,10 +50,12 @@ export default function OpportunityCard({
       <Heading>{roleLabel}</Heading>
       <p className="clinic-name">{opportunity.clinic}</p>
       <div className="job-meta">
-        <span>
-          <MapPin size={14} />
-          {opportunity.area}
-        </span>
+        {opportunity.area && (
+          <span>
+            <MapPin size={14} />
+            {opportunity.area}
+          </span>
+        )}
         <span>
           <CalendarDays size={14} />
           {opportunity.time[language]}
@@ -66,13 +69,17 @@ export default function OpportunityCard({
       )}
       <div className="card-bottom">
         <b>{opportunity.rate[language]}</b>
-        <AppLink
-          href={signupPath}
-          navigate={navigate}
-          aria-label={`${t.view}: ${roleLabel}, ${opportunity.clinic}`}
-        >
-          <ArrowUpRight size={17} />
-        </AppLink>
+        {opportunity.vacancyId !== undefined ? (
+          <ApplyButton vacancyId={opportunity.vacancyId} language={language} navigate={navigate} />
+        ) : (
+          <AppLink
+            href={signupPath}
+            navigate={navigate}
+            aria-label={`${t.view}: ${roleLabel}, ${opportunity.clinic}`}
+          >
+            <ArrowUpRight size={17} />
+          </AppLink>
+        )}
       </div>
     </article>
   )

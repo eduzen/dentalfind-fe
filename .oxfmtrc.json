@@ -4,5 +4,5 @@
   "singleQuote": true,
   "semi": false,
   "trailingComma": "all",
-  "ignorePatterns": ["dist", "coverage"]
+  "ignorePatterns": ["dist", "coverage", "src/api/generated", "openapi.json"]
 }

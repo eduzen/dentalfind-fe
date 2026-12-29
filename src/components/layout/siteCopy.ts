@@ -4,6 +4,7 @@ type SiteTranslation = {
   jobs: string
   how: string
   practices: string
+  practicesDirectory: string
   login: string
   join: string
   footerTagline: string
@@ -17,6 +18,7 @@ export const siteCopy: Record<Language, SiteTranslation> = {
     jobs: 'Vacatures',
     how: 'Hoe het werkt',
     practices: 'Voor praktijken',
+    practicesDirectory: 'Praktijken in de buurt',
     login: 'Inloggen',
     join: 'Gratis aanmelden',
     footerTagline: 'Een plek voor iedereen in de mondzorg.',
@@ -28,6 +30,7 @@ export const siteCopy: Record<Language, SiteTranslation> = {
     jobs: 'Opportunities',
     how: 'How it works',
     practices: 'For practices',
+    practicesDirectory: 'Nearby practices',
     login: 'Log in',
     join: 'Join for free',
     footerTagline: 'A place for everyone in dental care.',
@@ -39,6 +42,7 @@ export const siteCopy: Record<Language, SiteTranslation> = {
     jobs: 'Oportunidades',
     how: 'Cómo funciona',
     practices: 'Para clínicas',
+    practicesDirectory: 'Clínicas cercanas',
     login: 'Iniciar sesión',
     join: 'Regístrate gratis',
     footerTagline: 'Un lugar para todos los profesionales de la salud dental.',

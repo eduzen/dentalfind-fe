@@ -1,10 +1,18 @@
-import { useEffect, useState, type MouseEvent, type ReactElement } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ShieldCheck } from 'lucide-react'
-import { apiBaseUrl, apiFetch } from '../../api/client'
+import { useEffect, useState, type MouseEvent, type ReactElement } from 'react'
+import { ApiError } from '../../api/client'
+import { getAppsAccountsApiCurrentUserQueryKey } from '../../api/generated/auth/auth'
+import type { LoginIn, ProfessionalProfileOut, UserOut } from '../../api/generated/models'
+import { getSession, googleEnabled, googleStartUrl, login, logout } from '../../api/session'
 import type { BrowserNavigate } from '../../hooks/useBrowserPath'
+import AppLink from '../layout/AppLink'
+import { practicesCopy } from '../practices/practicesCopy'
+import AuthHeader from '../signup/AuthHeader'
 import type { SignupLanguage } from '../signup/signupCopy'
-import { loginCopy } from './loginCopy'
 import LoginForm from './LoginForm'
+import ProfessionalProfileForm from './ProfessionalProfileForm'
+import { loginCopy } from './loginCopy'
 import '../signup/signup.css'
 import './login.css'
 
@@ -14,62 +22,56 @@ type LoginPageProps = {
   navigate: BrowserNavigate
 }
 
-type LoginCredentials = { email: string; password: string }
-
 function LoginPage({ language, onLanguageChange, navigate }: LoginPageProps): ReactElement {
   const copy = loginCopy[language]
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
-  const googleEnabled = import.meta.env.VITE_GOOGLE_LOGIN_ENABLED === 'true'
-  const [googleStatus, setGoogleStatus] = useState<'idle' | 'checking' | 'signed-in' | 'error'>(
-    () => {
-      if (!googleEnabled) return 'idle'
-      const result = new URLSearchParams(window.location.search).get('google')
-      if (result === 'success') return 'checking'
-      return result === 'error' || result === 'unavailable' ? 'error' : 'idle'
-    },
+  const [error, setError] = useState<'loginFailed' | 'invalidCredentials' | 'logoutFailed' | null>(
+    null,
   )
+  const [googleResult, setGoogleResult] = useState(() =>
+    googleEnabled ? new URLSearchParams(window.location.search).get('google') : null,
+  )
+  const queryClient = useQueryClient()
+  const queryKey = getAppsAccountsApiCurrentUserQueryKey()
+  const session = useQuery({ queryKey, queryFn: ({ signal }) => getSession(signal), staleTime: 0 })
 
   useEffect(() => {
-    if (!googleEnabled || googleStatus === 'idle') return
     const url = new URL(window.location.href)
-    if (url.searchParams.has('google')) {
-      url.searchParams.delete('google')
-      window.history.replaceState(window.history.state, '', url)
-    }
-    if (googleStatus !== 'checking') return
+    if (!url.searchParams.has('google')) return
+    url.searchParams.delete('google')
+    window.history.replaceState(window.history.state, '', url)
+  }, [])
 
-    const controller = new AbortController()
-    void apiFetch<unknown>('/api/auth/me', {
-      credentials: 'include',
-      signal: controller.signal,
-    }).then(
-      (user) => {
-        if (controller.signal.aborted) return
-        const hasSession =
-          user !== null &&
-          typeof user === 'object' &&
-          'email' in user &&
-          typeof user.email === 'string'
-        setGoogleStatus(hasSession ? 'signed-in' : 'error')
-      },
-      () => {
-        if (!controller.signal.aborted) setGoogleStatus('error')
-      },
-    )
-    return () => controller.abort()
-  }, [googleEnabled, googleStatus])
-
-  async function handleSubmit(_credentials: LoginCredentials): Promise<void> {
+  async function handleSubmit(credentials: LoginIn): Promise<void> {
     setIsSubmitting(true)
-    await new Promise((resolve) => setTimeout(resolve, 500))
-    setIsSubmitting(false)
-    setSubmitted(true)
+    setError(null)
+    setGoogleResult(null)
+    try {
+      const user = await login(credentials)
+      await queryClient.cancelQueries({ queryKey })
+      queryClient.setQueryData(queryKey, user)
+    } catch (error) {
+      setError(
+        error instanceof ApiError && error.status === 401 ? 'invalidCredentials' : 'loginFailed',
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
-  function navigateHome(event: MouseEvent<HTMLAnchorElement>): void {
-    event.preventDefault()
-    navigate('/')
+  async function handleLogout(): Promise<void> {
+    setIsSubmitting(true)
+    setError(null)
+    setGoogleResult(null)
+    try {
+      await logout()
+      await queryClient.cancelQueries({ queryKey })
+      queryClient.setQueryData(queryKey, null)
+    } catch {
+      setError('logoutFailed')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   function navigateSignup(event: MouseEvent<HTMLAnchorElement>): void {
@@ -77,37 +79,86 @@ function LoginPage({ language, onLanguageChange, navigate }: LoginPageProps): Re
     navigate('/sign-up')
   }
 
-  function submitLogin(credentials: LoginCredentials): void {
-    void handleSubmit(credentials)
+  function saveProfessionalProfile(profile: ProfessionalProfileOut): void {
+    queryClient.setQueryData<UserOut | null>(queryKey, (user) =>
+      user ? { ...user, professional_profile: profile } : user,
+    )
+  }
+
+  function renderSessionPanel(): ReactElement {
+    if (session.isPending) return <p role="status">{copy.checking}</p>
+
+    const user = session.data
+    if (user) {
+      return (
+        <div className="signup-success">
+          <h3 role="status">{copy.successTitle}</h3>
+          <p>{user.email}</p>
+          {!user.professional_profile && (
+            <ProfessionalProfileForm
+              language={language}
+              disabled={isSubmitting}
+              onSave={saveProfessionalProfile}
+            />
+          )}
+          <AppLink navigate={navigate} href="/opportunities" className="text-link">
+            {copy.browse}
+          </AppLink>
+          <AppLink navigate={navigate} href="/practices" className="text-link">
+            {practicesCopy[language].title}
+          </AppLink>
+          <button
+            className="signup-back"
+            type="button"
+            disabled={isSubmitting}
+            onClick={() => void handleLogout()}
+          >
+            {copy.logout}
+          </button>
+        </div>
+      )
+    }
+
+    return (
+      <>
+        {googleResult && (
+          <p role="alert">
+            {googleResult === 'signup-required' ? copy.googleSignupRequired : copy.googleError}
+          </p>
+        )}
+        {googleEnabled && (
+          <a className="google-login-link" href={googleStartUrl()}>
+            {copy.googleButton}
+          </a>
+        )}
+        <LoginForm
+          language={language}
+          isSubmitting={isSubmitting}
+          onSubmit={(credentials) => void handleSubmit(credentials)}
+        />
+        <p className="login-signup-prompt">
+          {copy.noAccount}{' '}
+          <a href="/sign-up" onClick={navigateSignup}>
+            {copy.signUp}
+          </a>
+        </p>
+        <AppLink navigate={navigate} href="/verify-email" className="text-link">
+          {copy.resendLink}
+        </AppLink>
+      </>
+    )
   }
 
   return (
     <main className="signup-page">
-      <header className="signup-nav">
-        <div className="container signup-nav-inner">
-          <a className="brand" href="/" onClick={navigateHome} aria-label={copy.homeLabel}>
-            <span className="brand-mark">
-              <span />
-            </span>
-            dentalfind<span className="brand-dot">.</span>
-          </a>
-          <div className="signup-nav-actions">
-            <a className="signup-page-home" href="/" onClick={navigateHome}>
-              {copy.back}
-            </a>
-            <select
-              className="language-select"
-              aria-label={copy.languageLabel}
-              value={language}
-              onChange={(event) => onLanguageChange(event.target.value as SignupLanguage)}
-            >
-              <option value="nl">NL</option>
-              <option value="en">EN</option>
-              <option value="es">ES</option>
-            </select>
-          </div>
-        </div>
-      </header>
+      <AuthHeader
+        language={language}
+        onLanguageChange={onLanguageChange}
+        navigate={navigate}
+        homeLabel={copy.homeLabel}
+        backLabel={copy.back}
+        languageLabel={copy.languageLabel}
+      />
       <section className="signup-section">
         <div className="container signup-layout login-layout">
           <div className="signup-intro">
@@ -120,35 +171,12 @@ function LoginPage({ language, onLanguageChange, navigate }: LoginPageProps): Re
             </div>
           </div>
           <div className="signup-panel">
-            {googleStatus === 'checking' && <p role="status">{copy.googleChecking}</p>}
-            {googleStatus === 'signed-in' && (
-              <div className="signup-success" role="status">
-                <h3>{copy.googleSuccess}</h3>
-                <a href="/" onClick={navigateHome}>
-                  {copy.homeLabel}
-                </a>
-              </div>
+            {error && (
+              <p className="signup-error" role="alert">
+                {copy[error]}
+              </p>
             )}
-            {googleStatus === 'error' && <p role="alert">{copy.googleError}</p>}
-            {googleEnabled && googleStatus !== 'signed-in' && googleStatus !== 'checking' && (
-              <a className="google-login-link" href={`${apiBaseUrl}/api/auth/google/start`}>
-                {copy.googleButton}
-              </a>
-            )}
-            {googleStatus === 'signed-in' ? null : submitted ? (
-              <div className="signup-success" role="status">
-                <h3>{copy.successTitle}</h3>
-                <p>{copy.successMessage}</p>
-              </div>
-            ) : (
-              <LoginForm language={language} isSubmitting={isSubmitting} onSubmit={submitLogin} />
-            )}
-            <p className="login-signup-prompt">
-              {copy.noAccount}{' '}
-              <a href="/sign-up" onClick={navigateSignup}>
-                {copy.signUp}
-              </a>
-            </p>
+            {renderSessionPanel()}
           </div>
         </div>
       </section>

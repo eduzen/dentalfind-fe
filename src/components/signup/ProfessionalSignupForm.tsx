@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import type { ProfessionalSignupProfile } from '../../services/mockSignupApi'
+import { Profession } from '../../api/generated/models'
+import type { ProfessionalSignupProfile } from '../../services/signup'
 import SignupField from './SignupField'
 import type { SignupCopy } from './signupCopy'
 
@@ -22,17 +23,21 @@ function ProfessionalSignupForm({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
+    const profession = Object.values(Profession).find(
+      (value) => value === formData.get('profession'),
+    )
+    if (!profession) return
     onSubmit({
       firstName: String(formData.get('firstName')),
       lastName: String(formData.get('lastName')),
-      profession: String(formData.get('profession')),
+      profession,
       city: String(formData.get('city')),
     })
   }
 
   return (
     <div className="signup-form-view">
-      <button className="signup-back" type="button" onClick={onBack}>
+      <button className="signup-back" type="button" onClick={onBack} disabled={isSubmitting}>
         <ArrowLeft size={15} />
         {copy.backToCredentials}
       </button>
@@ -51,6 +56,7 @@ function ProfessionalSignupForm({
             label={copy.fields.firstName}
             placeholder={copy.placeholders.firstName}
             autoComplete="given-name"
+            maxLength={150}
             required
           />
           <SignupField
@@ -59,6 +65,7 @@ function ProfessionalSignupForm({
             label={copy.fields.lastName}
             placeholder={copy.placeholders.lastName}
             autoComplete="family-name"
+            maxLength={150}
             required
           />
           <label className="signup-field" htmlFor="professional-profession">
@@ -73,9 +80,9 @@ function ProfessionalSignupForm({
               <option value="" disabled>
                 {copy.placeholders.profession}
               </option>
-              {copy.professions.map((profession) => (
+              {Object.values(Profession).map((profession) => (
                 <option key={profession} value={profession}>
-                  {profession}
+                  {copy.professions[profession]}
                 </option>
               ))}
             </select>
@@ -86,6 +93,7 @@ function ProfessionalSignupForm({
             label={copy.fields.city}
             placeholder={copy.placeholders.city}
             autoComplete="address-level2"
+            maxLength={100}
             required
           />
         </div>

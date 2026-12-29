@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import type { PracticeSignupProfile } from '../../services/mockSignupApi'
+import type { PracticeSignupProfile } from '../../services/signup'
 import SignupField from './SignupField'
 import type { SignupCopy } from './signupCopy'
 
@@ -33,7 +33,7 @@ function PracticeSignupForm({
 
   return (
     <div className="signup-form-view">
-      <button className="signup-back" type="button" onClick={onBack}>
+      <button className="signup-back" type="button" onClick={onBack} disabled={isSubmitting}>
         <ArrowLeft size={15} />
         {copy.backToCredentials}
       </button>
@@ -52,6 +52,7 @@ function PracticeSignupForm({
             label={copy.fields.firstName}
             placeholder={copy.placeholders.firstName}
             autoComplete="given-name"
+            maxLength={150}
             required
           />
           <SignupField
@@ -60,6 +61,7 @@ function PracticeSignupForm({
             label={copy.fields.lastName}
             placeholder={copy.placeholders.lastName}
             autoComplete="family-name"
+            maxLength={150}
             required
           />
           <SignupField
@@ -69,6 +71,7 @@ function PracticeSignupForm({
             label={copy.fields.practiceName}
             placeholder={copy.placeholders.practiceName}
             autoComplete="organization"
+            maxLength={255}
             required
           />
           <SignupField
@@ -77,6 +80,7 @@ function PracticeSignupForm({
             label={copy.fields.city}
             placeholder={copy.placeholders.city}
             autoComplete="address-level2"
+            maxLength={100}
             required
           />
           <SignupField
@@ -86,6 +90,7 @@ function PracticeSignupForm({
             placeholder={copy.placeholders.phone}
             type="tel"
             autoComplete="tel"
+            maxLength={50}
           />
         </div>
         <label className="signup-consent">

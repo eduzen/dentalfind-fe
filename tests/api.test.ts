@@ -34,7 +34,7 @@ test('supports empty responses', async () => {
   assert.equal(await apiFetch('/empty'), undefined)
 })
 
-test('preserves FastAPI validation details in ApiError', async () => {
+test('preserves Django Ninja validation details in ApiError', async () => {
   const data = { detail: [{ loc: ['body', 'email'], msg: 'Invalid email' }] }
   globalThis.fetch = async () => Response.json(data, { status: 422 })
 

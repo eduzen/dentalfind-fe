@@ -339,13 +339,9 @@
   color: #29483b;
   overflow-wrap: anywhere;
 }
-.signup-success .signup-mock-note {
-  margin: 17px 0 22px;
-  padding: 12px 14px;
-  border-left: 3px solid #d9aa7a;
-  background: #fbf5ee;
-  color: #806c59;
-  font-size: 11px;
+.signup-panel .text-link,
+.signup-panel .google-login-link {
+  margin-top: 16px;
 }
 .signup-error {
   padding: 10px 12px;
